@@ -365,7 +365,7 @@
       font-weight: bold; font-size: 14.5px; flex-shrink: 0;
     }
     .modal-close { cursor: pointer; font-size: 22px; line-height: 1; }
-    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1 1 0; min-height: 0; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
     .modal-foot {
       padding: 10px 16px; background: #f8fafc; border-top: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0;
@@ -658,6 +658,125 @@
         left: 12px; right: 12px; bottom: 70px; text-align: center;
       }
     }
+  
+    /* ==========================================
+       이동/배정금지표 시각 스타일 (절대불가 / 조정가능)
+       ========================================== */
+    td.swap-soft { background: #ffe082 !important; cursor: pointer; color: #7c2d12; }
+    td.swap-soft:hover { background: #ffd54f !important; outline: 2px solid #e65100; outline-offset: -2px; }
+    .tag-soft { background: #ef6c00; color: #fff; }
+    table.compare-table td.cmp-soft { background: #ef6c00; color: #fff; font-weight: bold; }
+
+    td.restrict-hard-cell {
+      background: repeating-linear-gradient(
+        -45deg, #fdecec, #fdecec 4px, #f8d7da 4px, #f8d7da 8px
+      ) !important;
+      color: #b71c1c; font-size: 10px; font-weight: bold;
+    }
+    td.restrict-soft-cell {
+      background: #fffbeb !important;
+      color: #b45309; font-size: 10px; font-weight: bold;
+      box-shadow: inset 0 0 0 1px #fcd34d;
+    }
+    td.restrict-hard-busy {
+      box-shadow: inset 0 0 0 2px #c62828;
+    }
+    td.restrict-soft-busy {
+      box-shadow: inset 0 0 0 1.5px #f59e0b;
+    }
+
+    .warn-card-soft {
+      background: #fff8e1; border-left: 4px solid #ef6c00; color: #9a3412;
+      padding: 8px 11px; border-radius: 4px; margin-bottom: 10px; font-size: 12px; font-weight: bold;
+    }
+
+    .chip-btn.hard-blocked {
+      background: #f1f5f9; color: #94a3b8; border-color: #cbd5e1;
+      text-decoration: line-through; cursor: not-allowed; opacity: 0.78;
+    }
+    .chip-btn.hard-blocked:hover { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .chip-btn.soft-warn {
+      background: #fffbeb; color: #92400e; border-color: #f59e0b;
+    }
+    .chip-btn.soft-warn:hover { background: #fef3c7; border-color: #d97706; }
+    .chip-btn.soft-warn.selected { background: #d97706; color: #fff; border-color: #b45309; }
+
+    /* 마스터용 이동/배정금지 등록부 모달 스타일 */
+    .rst-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; padding: 8px 12px;
+      background: #f8fafc; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .rst-mode-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    .rst-mode-btn {
+      padding: 5px 10px; border: 1.5px solid #cbd5e1; border-radius: 6px;
+      background: #fff; font-size: 12px; font-weight: bold; cursor: pointer; color: #334155;
+    }
+    .rst-mode-btn.active-cycle { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .rst-mode-btn.active-hard { background: #d32f2f; color: #fff; border-color: #b71c1c; }
+    .rst-mode-btn.active-soft { background: #ef6c00; color: #fff; border-color: #e65100; }
+    .rst-mode-btn.active-clear { background: #475569; color: #fff; border-color: #334155; }
+
+    .rst-split { display: flex; gap: 12px; min-height: 360px; }
+    .rst-left {
+      width: 175px; flex-shrink: 0; border: 1px solid var(--border);
+      border-radius: 6px; overflow-y: auto; max-height: 410px; background: #fff;
+    }
+    .rst-t-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 12px;
+    }
+    .rst-t-item:hover { background: #f1f7ff; }
+    .rst-t-item.active { background: var(--navy); color: #fff; font-weight: bold; }
+    .rst-t-badges { display: flex; gap: 3px; align-items: center; }
+    .rst-b-hard {
+      background: #dc2626; color: #fff; font-size: 10px; font-weight: bold;
+      padding: 1px 4px; border-radius: 4px;
+    }
+    .rst-b-soft {
+      background: #f59e0b; color: #fff; font-size: 10px; font-weight: bold;
+      padding: 1px 4px; border-radius: 4px;
+    }
+
+    .rst-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .rst-right-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    table.rst-grid {
+      width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center;
+      user-select: none; background: #fff;
+    }
+    table.rst-grid th, table.rst-grid td {
+      border: 1px solid #94a3b8; height: 46px; padding: 3px; vertical-align: middle;
+    }
+    table.rst-grid th {
+      background: #eef2f7; font-size: 12.5px; font-weight: bold; color: var(--navy);
+      height: 34px; cursor: pointer;
+    }
+    table.rst-grid th:hover { background: #dbeafe; }
+    table.rst-grid td.rst-p-col {
+      background: #f8fafc; font-weight: bold; width: 48px; cursor: pointer; color: #334155;
+    }
+    table.rst-grid td.rst-p-col:hover { background: #dbeafe; }
+    table.rst-grid td.rst-cell { cursor: pointer; transition: 0.1s; position: relative; }
+    table.rst-grid td.rst-cell:hover { outline: 2px solid var(--blue); outline-offset: -2px; }
+    table.rst-grid td.rst-cell.st-hard {
+      background: #ffcdd2; color: #b71c1c; font-weight: bold;
+    }
+    table.rst-grid td.rst-cell.st-soft {
+      background: #fff3cd; color: #92400e; font-weight: bold;
+    }
+    .rst-ref-sub { font-size: 11px; color: #475569; display: block; line-height: 1.2; }
+    .rst-state-lbl { font-size: 11.5px; font-weight: bold; display: block; margin-top: 2px; }
+    .rst-memo-lbl { font-size: 9.5px; opacity: 0.85; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    @media (max-width: 900px) {
+      .rst-split { flex-direction: column; min-height: 0; }
+      .rst-left { width: 100%; max-height: 125px; display: grid; grid-template-columns: repeat(3, 1fr); }
+      .rst-t-item { border-right: 1px solid #f1f5f9; padding: 6px; font-size: 11.5px; }
+      table.rst-grid th, table.rst-grid td { height: 42px; font-size: 11px; }
+      table.rst-grid td.rst-p-col { width: 34px; }
+    }
   </style>
 </head>
 <body>
@@ -679,8 +798,10 @@
       <button id="navAdmin" class="nav-btn active desktop-only" onclick="switchView('admin')">시간표 교체</button>
       <button id="navReq" class="nav-btn desktop-only" onclick="switchView('requests')">요청 대장 <span id="reqBadge" class="req-badge">0</span></button>
       <button id="navStudent" class="nav-btn desktop-only" onclick="switchView('student')">학생 시간표</button>
+      <button class="nav-btn desktop-only" onclick="openRestrictModal()">🚫 배정금지표</button>
       <button class="nav-btn desktop-only" onclick="openLogsModal()">↩️ 작업기록/복원</button>
       <a id="sheetLinkBtn" href="https://docs.google.com/spreadsheets/d/1XTZWRDIqr7wYsRE5HRqgEC7v_PtQQdfQqr9mjHrE1Bs/edit?gid=1431484985#gid=1431484985" target="_blank" class="nav-btn sheet-btn desktop-only">📊 시트 원본 열기</a>
+      <button class="nav-btn mobile-only" onclick="openRestrictModal()" title="이동/배정금지표 설정">🚫</button>
       <button class="nav-btn mobile-only" onclick="openLogsModal()" title="작업기록 및 복원">↩️</button>
       <a id="mSheetLinkBtn" href="https://docs.google.com/spreadsheets/d/1XTZWRDIqr7wYsRE5HRqgEC7v_PtQQdfQqr9mjHrE1Bs/edit?gid=1431484985#gid=1431484985" target="_blank" class="nav-btn sheet-btn mobile-only" title="시트 원본 열기">📊</a>
       <button id="btnFullscreen" class="nav-btn desktop-only" onclick="toggleFullscreen()" title="전체화면 전환">⛶ 전체화면</button>
@@ -753,7 +874,7 @@
               </div>
             </div>
             <div id="mobileSelNote" class="m-sel-note" style="display:none;"></div>
-            <div class="m-sel-hint">초록(맞교환·연쇄) 또는 분홍(중복 주의) 칸을 눌러 비교표를 확인하세요.</div>
+            <div class="m-sel-hint">초록(가능) · 주황(조정가능) · 분홍(중복) 칸을 눌러 비교표를 확인하세요.</div>
           </div>
           <div class="panel-bar">
             <div class="panel-title" id="teacherGridTitle">교사 시간표</div>
@@ -761,7 +882,9 @@
               <div class="legend-inline">
                 <span><i class="lg-dot" style="background:var(--purple-bg);border-color:var(--purple-border);"></i>선택</span>
                 <span><i class="lg-dot" style="background:var(--green-bg);"></i>맞교환·연쇄</span>
+                <span><i class="lg-dot" style="background:#ffe082;border-color:#ef6c00;"></i>조정가능</span>
                 <span><i class="lg-dot" style="background:var(--pink-bg);"></i>같은날 중복</span>
+                <span><i class="lg-dot" style="background:#f8d7da;border-color:#c62828;"></i>불가</span>
                 <span><i class="lg-dot" style="background:#fff;box-shadow:inset 0 0 0 2px #ef6c00;"></i>미반영</span>
               </div>
               <button id="btnOpenSub" class="btn btn-warn" onclick="openSubModalFromSelected()" disabled>🩹 선택 수업 보강</button>
@@ -910,9 +1033,10 @@
     <div class="modal-head"><span>🔄 수업 교체 최종 확인</span><span class="modal-close" onclick="closeModal('swapModal')">&times;</span></div>
     <div class="modal-body">
       <div id="swapDupWarn" class="warn-card" style="display:none;"></div>
+      <div id="swapSoftWarn" class="warn-card-soft" style="display:none;"></div>
       <div id="swapSummaryBox" class="summary-card"></div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;"><span style="font-size:12.5px;font-weight:bold;color:#1e293b;">📊 변경 후(바뀔 형태) 시간표 미리보기</span><span style="font-size:11px;color:#475569;"><b style="color:#2e7d32;">■ 초록</b> 바뀔 수업 · <b style="color:#d81b60;">■ 분홍</b> 중복 주의 · <span style="color:#94a3b8;text-decoration:line-through;">취소선</span> 이동되어 비는 시간</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;"><span style="font-size:12.5px;font-weight:bold;color:#1e293b;">📊 변경 후(바뀔 형태) 시간표 미리보기</span><span style="font-size:11px;color:#475569;"><b style="color:#2e7d32;">■ 초록</b> 바뀔 수업 · <b style="color:#ef6c00;">■ 주황</b> 조정가능 · <b style="color:#d81b60;">■ 분홍</b> 중복 · <span style="color:#94a3b8;text-decoration:line-through;">취소선</span> 이동되어 비는 시간</span></div>
       <div id="swapModalCompare" class="modal-compare-box"></div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -1036,6 +1160,59 @@
     <div class="modal-foot">
       <div class="modal-foot-right">
         <button class="btn btn-light" onclick="closeModal('imgFallbackModal')">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 모달: 마스터 전용 이동/배정금지 등록부 -->
+<div id="restrictModal" class="modal-overlay" onclick="if(event.target.id==='restrictModal') closeModal('restrictModal')">
+  <div class="modal-box wide" style="max-width:900px;">
+    <div class="modal-head">
+      <span>🚫 이동/배정금지 등록부 (교사별 주간 제한 설정)</span>
+      <span class="modal-close" onclick="closeModal('restrictModal')">&times;</span>
+    </div>
+    <div class="rst-toolbar">
+      <div class="rst-mode-group">
+        <button id="rstModeCycle" class="rst-mode-btn active-cycle" onclick="setRstMode('cycle')">🔄 순환 클릭</button>
+        <button id="rstModeHard" class="rst-mode-btn" onclick="setRstMode('hard')">✕ 절대 불가 (완전 차단)</button>
+        <button id="rstModeSoft" class="rst-mode-btn" onclick="setRstMode('soft')">△ 조정 가능 (경고)</button>
+        <button id="rstModeClear" class="rst-mode-btn" onclick="setRstMode('clear')">🧹 지우기</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:11.5px;font-weight:bold;color:#475569;white-space:nowrap;">사유 메모:</span>
+        <input id="rstMemoInput" type="text" class="form-control" style="width:165px;padding:4px 8px;font-size:12px;" placeholder="예: 순회출강, 동아리고정">
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="rst-split">
+        <div id="rstTeacherList" class="rst-left"></div>
+        <div class="rst-right">
+          <div class="rst-right-head">
+            <div id="rstGridTitle" style="font-size:14px;font-weight:bold;color:var(--navy);">교사별 이동/배정금지표</div>
+            <button class="btn btn-light" onclick="clearCurrentTeacherRst()">이 교사 초기화</button>
+          </div>
+          <div style="font-size:11.5px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;padding:6px 9px;line-height:1.5;">
+            • <b>셀 클릭</b>: 제한 설정/해제 (수업 칸 = 이동금지, 빈 칸 = 배정금지)<br>
+            • <b>요일(월~금) 클릭</b>: 해당 요일 1~7교시 일괄 설정 · <b>교시(1~7) 클릭</b>: 해당 교시 월~금 일괄 설정
+          </div>
+          <div id="rstGridContainer"></div>
+          <div style="font-size:11.5px;color:#64748b;display:flex;gap:14px;flex-wrap:wrap;">
+            <span><b style="color:#b71c1c;">■ ✕ 절대 불가</b>: 맞교환·연쇄·보강 후보에서 완전 차단</span>
+            <span><b style="color:#b45309;">■ △ 조정 가능</b>: 주황색 경고와 함께 협의 후 교체 가능</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-light" onclick="clearAllRstDraft()">전체 초기화</button>
+        <span id="rstTotalSummary" style="font-size:12px;font-weight:bold;color:#334155;"></span>
+      </div>
+      <div class="modal-foot-right">
+        <button class="btn btn-light" onclick="closeModal('restrictModal')">닫기</button>
+        <button class="btn btn-primary" onclick="saveRestrictionsToSheet()">💾 이동/배정금지 반영하기</button>
       </div>
     </div>
   </div>
@@ -1175,6 +1352,7 @@
     teacherList = res.teachers || [];
     subjectList = res.subjects || [];
     allRequests = res.requests || [];
+    loadRestrictionsToMap(res.restrictions || []);
     baseSlotMap = {};
     rowColToKey = {};
     queue = [];
@@ -1309,6 +1487,36 @@
   // ==========================================
   // 추이적 연쇄이동 자동 탐색 & 가로 병렬 비교표
   // ==========================================
+
+  let restrictMap = {}; // "teacher|dow|period" -> { teacher, dow, period, level: "hard"|"soft", memo }
+
+  function loadRestrictionsToMap(list) {
+    restrictMap = {};
+    (list || []).forEach(function(item) {
+      if (!item || !item.teacher || !item.dow || !item.period) return;
+      if (item.level !== "hard" && item.level !== "soft") return;
+      const k = item.teacher + "|" + item.dow + "|" + item.period;
+      restrictMap[k] = {
+        teacher: String(item.teacher),
+        dow: parseInt(item.dow, 10),
+        period: parseInt(item.period, 10),
+        level: item.level,
+        memo: String(item.memo || "")
+      };
+    });
+  }
+
+  function getDowFromIso(iso) {
+    const p = String(iso || "").split("-");
+    if (p.length !== 3) return 0;
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)).getDay();
+  }
+
+  function getRestriction(teacher, dow, period) {
+    if (!teacher || !dow || !period) return null;
+    return restrictMap[teacher + "|" + dow + "|" + period] || null;
+  }
+
   function computeChainSwap(src, d2, p2) {
     const d1 = src.dateIso, p1 = src.period, g0 = src.grade;
     if (d1 === d2 && p1 === p2) return null;
@@ -1363,6 +1571,48 @@
       if (rt2) { if (tCheck2[rt2]) return null; tCheck2[rt2] = true; }
     }
 
+    // 이동/배정금지표 검증 (절대불가 = 완전 차단, 조정가능 = 경고 표시)
+    const dow1 = getDowFromIso(d1);
+    const dow2 = getDowFromIso(d2);
+    const softWarnings = [];
+    const softWarnSet = new Set();
+    const softKeys = new Set();
+
+    const addSoftWarn = function(msg, cellKey) {
+      if (cellKey) softKeys.add(cellKey);
+      if (!softWarnSet.has(msg)) {
+        softWarnSet.add(msg);
+        softWarnings.push(msg);
+      }
+    };
+
+    for (let i = 0; i < pairs.length; i++) {
+      const pr = pairs[i];
+      const t1 = pr.p1.teacher;
+      const t2 = pr.p2.teacher;
+
+      const checks = [];
+      if (t1) {
+        checks.push({ t: t1, dow: dow1, dIso: d1, p: p1, kind: "이동 제한", key: t1 + "|" + d1 + "|" + p1 });
+        checks.push({ t: t1, dow: dow2, dIso: d2, p: p2, kind: "배정 제한", key: t1 + "|" + d2 + "|" + p2 });
+      }
+      if (t2) {
+        checks.push({ t: t2, dow: dow2, dIso: d2, p: p2, kind: "이동 제한", key: t2 + "|" + d2 + "|" + p2 });
+        checks.push({ t: t2, dow: dow1, dIso: d1, p: p1, kind: "배정 제한", key: t2 + "|" + d1 + "|" + p1 });
+      }
+
+      for (let c = 0; c < checks.length; c++) {
+        const ck = checks[c];
+        const r = getRestriction(ck.t, ck.dow, ck.p);
+        if (!r) continue;
+        if (r.level === "hard") return null; // 절대 불가 -> 교체 후보에서 완전 제외
+        if (r.level === "soft") {
+          const memoStr = r.memo ? (" (" + r.memo + ")") : "";
+          addSoftWarn(ck.t + " " + formatDayHeader(ck.dIso) + " " + ck.p + "교시 " + ck.kind + memoStr, ck.key);
+        }
+      }
+    }
+
     const dupWarnings = [];
     const dupKeys = new Set();
     if (d1 !== d2) {
@@ -1398,12 +1648,14 @@
       isChain: pairs.length > 1,
       involvedTeachers: involvedTeachers,
       dupWarnings: dupWarnings,
-      dupKeys: dupKeys
+      dupKeys: dupKeys,
+      softWarnings: softWarnings,
+      softKeys: softKeys
     };
   }
 
   // 교체 후("바뀔 형태") 셀 상태 계산 헬퍼
-  // 반환: { text: 표시텍스트, kind: "normal" | "moved_ok" | "moved_pink" | "vacated" }
+  // 반환: { text: 표시텍스트, kind: "normal" | "moved_ok" | "moved_pink" | "moved_soft" | "vacated" }
   function getAfterSwapCellState(plan, teacher, dIso, period) {
     const isSlot1 = (dIso === plan.d1 && period === plan.p1);
     const isSlot2 = (dIso === plan.d2 && period === plan.p2);
@@ -1420,29 +1672,29 @@
     const afterItems = [];
     let hasMovedIn = false;
     let isDupMoved = false;
+    let isSoftMoved = false;
 
-    // 1) 이 교시에 그대로 유지되는 (교체 대상이 아닌 학년의) 본인 수업
     origList.forEach(function(s) {
       if (!swappedGrades.has(s.grade)) {
         afterItems.push(s.grade + "-1 " + parseClassText(s.raw).subject);
       }
     });
 
-    // 2) 교체로 인해 이 시간으로 새롭게 들어오는 수업
     plan.pairs.forEach(function(pr) {
-      // isSlot1(d1,p1)에는 원래 s2(d2,p2)가 들어옴; isSlot2(d2,p2)에는 원래 s1(d1,p1)이 들어옴
       const incoming = isSlot1 ? pr.p2 : pr.p1;
       if (incoming.teacher === teacher) {
         afterItems.push(pr.grade + "-1 " + incoming.subject);
         hasMovedIn = true;
-        if (plan.dupKeys.has(teacher + "|" + dIso + "|" + period)) isDupMoved = true;
+        const ck = teacher + "|" + dIso + "|" + period;
+        if (plan.dupKeys && plan.dupKeys.has(ck)) isDupMoved = true;
+        if (plan.softKeys && plan.softKeys.has(ck)) isSoftMoved = true;
       }
     });
 
     if (hasMovedIn) {
       return {
         text: afterItems.join("/"),
-        kind: isDupMoved ? "moved_pink" : "moved_ok"
+        kind: isDupMoved ? "moved_pink" : (isSoftMoved ? "moved_soft" : "moved_ok")
       };
     }
 
@@ -1450,7 +1702,6 @@
       return { text: afterItems.join("/"), kind: "normal" };
     }
 
-    // 3) 원래 수업이 다른 시간으로 옮겨가서 이제 비게 되는(공강) 시간
     const movedOut = [];
     plan.pairs.forEach(function(pr) {
       const outgoing = isSlot1 ? pr.p1 : pr.p2;
@@ -1465,7 +1716,6 @@
     return { text: "", kind: "normal" };
   }
 
-  // 2일이 다르면 좌우 나란히 배치 -> 세로 7행 고정 + 변경 후(바뀔 형태) 표시
   function buildCompareTablesHtml(plan) {
     const sameDay = (plan.d1 === plan.d2);
     const daysToShow = sameDay ? [plan.d1] : [plan.d1, plan.d2];
@@ -1485,6 +1735,7 @@
           let cls = "";
           if (cell.kind === "moved_ok") cls = "cmp-ok";
           else if (cell.kind === "moved_pink") cls = "cmp-pink";
+          else if (cell.kind === "moved_soft") cls = "cmp-soft";
           else if (cell.kind === "vacated") cls = "cmp-vacated";
           const disp = cell.kind === "vacated" ? (cell.text + " (이동)") : cell.text;
           html += '<td class="' + cls + '" title="' + escAttr(disp) + '">' + escHtml(disp) + '</td>';
@@ -1501,12 +1752,21 @@
     if (!plan) return;
     let html = '<div class="preview-wrap">' + buildCompareTablesHtml(plan);
     html += '<div class="preview-guide">';
-    if (plan.dupWarnings.length > 0) {
+    const hasDup = plan.dupWarnings && plan.dupWarnings.length > 0;
+    const hasSoft = plan.softWarnings && plan.softWarnings.length > 0;
+
+    if (hasDup) {
       html += '<div style="color:#ad1457;font-weight:bold;font-size:12.5px;margin-bottom:4px;">⚠️ ' +
               (plan.isChain ? "연쇄이동(" + plan.pairs.length + "개 학년)" : "1:1 맞교환") + ' · 같은 날 중복 주의</div>';
-      html += '<div style="background:#fce4ec;color:#880e4f;padding:4px 7px;border-radius:4px;margin-bottom:6px;font-size:11.5px;">' +
+      html += '<div style="background:#fce4ec;color:#880e4f;padding:4px 7px;border-radius:4px;margin-bottom:5px;font-size:11.5px;">' +
               plan.dupWarnings.map(escHtml).join("<br>") + '</div>';
-    } else {
+    }
+    if (hasSoft) {
+      html += '<div style="color:#c2410c;font-weight:bold;font-size:12.5px;margin-bottom:4px;">△ 조정 가능(제한 주의) 시간 포함</div>';
+      html += '<div style="background:#fff8e1;color:#9a3412;padding:4px 7px;border-radius:4px;margin-bottom:5px;font-size:11.5px;border:1px solid #fcd34d;">' +
+              plan.softWarnings.map(escHtml).join("<br>") + '</div>';
+    }
+    if (!hasDup && !hasSoft) {
       html += '<div style="color:var(--green);font-weight:bold;font-size:12.5px;margin-bottom:4px;">✅ ' +
               (plan.isChain ? "연쇄이동(" + plan.pairs.length + "개 학년) 성립" : "1:1 맞교환 가능") + ' (변경 후 미리보기)</div>';
     }
@@ -1517,14 +1777,12 @@
     });
     html += '<div style="margin-top:6px;color:#475569;font-size:11px;">' +
             '<span style="color:#2e7d32;font-weight:bold;">■ 초록</span> 바뀔 수업 · ' +
+            '<span style="color:#ef6c00;font-weight:bold;">■ 주황</span> 조정가능 · ' +
             '<span style="color:#94a3b8;text-decoration:line-through;">취소선</span> 이동되어 비는 시간<br>' +
             '클릭하면 확인 창에서 고정 확인 및 <b>이미지 복사(Ctrl+V)</b>가 가능합니다.</div></div></div>';
     document.getElementById("middlePanelBody").innerHTML = html;
   }
 
-  // ==========================================
-  // 클립보드 이미지 복사 (변경 후 바뀔 형태 PNG -> ClipboardItem, 파일 저장 없음)
-  // ==========================================
   function copySwapPlanAsImage() {
     if (!pendingSwapPlan) return;
     const plan = pendingSwapPlan;
@@ -1533,11 +1791,13 @@
     const sameDay = (plan.d1 === plan.d2);
     const daysToShow = sameDay ? [plan.d1] : [plan.d1, plan.d2];
     const tCols = plan.involvedTeachers.length > 0 ? plan.involvedTeachers : [selectedTeacher || "교사"];
+    const hasDup = plan.dupWarnings && plan.dupWarnings.length > 0;
+    const hasSoft = plan.softWarnings && plan.softWarnings.length > 0;
 
     const pad = 18;
     const headerH = 42;
     const lineH = 22;
-    const summaryH = 18 + plan.pairs.length * lineH + (plan.dupWarnings.length > 0 ? 22 : 0);
+    const summaryH = 18 + plan.pairs.length * lineH + (hasDup ? 22 : 0) + (hasSoft ? 22 : 0);
 
     const colPeriodW = 46;
     const colTeacherW = 104;
@@ -1550,7 +1810,7 @@
     const tableH = dayHeadH + thH + maxPeriod * rowH;
     const footerH = 30;
 
-    const canvasW = Math.max(540, tablesTotalW + pad * 2);
+    const canvasW = Math.max(560, tablesTotalW + pad * 2);
     const canvasH = headerH + pad + summaryH + 14 + tableH + footerH + pad;
 
     const dpr = 2;
@@ -1560,14 +1820,12 @@
     const ctx = canvas.getContext("2d");
     ctx.scale(dpr, dpr);
 
-    // 배경
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvasW, canvasH);
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, canvasW - 2, canvasH - 2);
 
-    // 상단 헤더 바
     ctx.fillStyle = "#243447";
     ctx.fillRect(0, 0, canvasW, headerH);
     ctx.fillStyle = "#ffffff";
@@ -1584,7 +1842,6 @@
       ctx.fillText("사유: " + reasonLine, canvasW - pad, headerH / 2);
     }
 
-    // 요약 카드
     let y = headerH + pad;
     ctx.fillStyle = "#f1f7ff";
     ctx.fillRect(pad, y, canvasW - pad * 2, summaryH);
@@ -1601,13 +1858,18 @@
       ctx.fillText(txt, pad + 12, sy);
       sy += lineH;
     });
-    if (plan.dupWarnings.length > 0) {
+    if (hasDup) {
       ctx.fillStyle = "#ad1457";
       ctx.font = 'bold 11.5px "Malgun Gothic", sans-serif';
-      ctx.fillText("※ 같은 날 과목 중복 주의: " + plan.dupWarnings.join(" / "), pad + 12, sy);
+      ctx.fillText("※ 같은 날 과목 중복 주의: " + plan.dupWarnings.join(" / "), pad + 12, sy, canvasW - pad * 2 - 20);
+      sy += 22;
+    }
+    if (hasSoft) {
+      ctx.fillStyle = "#c2410c";
+      ctx.font = 'bold 11.5px "Malgun Gothic", sans-serif';
+      ctx.fillText("△ 조정 가능(제한 주의): " + plan.softWarnings.join(" / "), pad + 12, sy, canvasW - pad * 2 - 20);
     }
 
-    // 변경 후(바뀔 형태) 비교표 그리기 (좌우 배치)
     y += summaryH + 14;
     const startX = Math.floor((canvasW - tablesTotalW) / 2);
 
@@ -1615,7 +1877,6 @@
       const tx = startX + dIdx * (singleTableW + tableGap);
       let cy = y;
 
-      // 날짜 헤더
       ctx.fillStyle = "#334155";
       ctx.fillRect(tx, cy, singleTableW, dayHeadH);
       ctx.fillStyle = "#ffffff";
@@ -1624,7 +1885,6 @@
       ctx.fillText(formatDateFull(dIso) + " (변경 후)", tx + singleTableW / 2, cy + dayHeadH / 2);
       cy += dayHeadH;
 
-      // 열 헤더 (교시 | 교사명...)
       ctx.fillStyle = "#e2e8f0";
       ctx.fillRect(tx, cy, singleTableW, thH);
       ctx.strokeStyle = "#94a3b8";
@@ -1641,7 +1901,6 @@
       });
       cy += thH;
 
-      // 교시 행 (1~maxPeriod)
       for (let p = 1; p <= maxPeriod; p++) {
         ctx.fillStyle = "#f8fafc";
         ctx.fillRect(tx, cy, colPeriodW, rowH);
@@ -1664,6 +1923,8 @@
             bg = "#2e7d32"; fg = "#ffffff"; font = 'bold 12px "Malgun Gothic", sans-serif';
           } else if (cell.kind === "moved_pink") {
             bg = "#d81b60"; fg = "#ffffff"; font = 'bold 12px "Malgun Gothic", sans-serif';
+          } else if (cell.kind === "moved_soft") {
+            bg = "#ef6c00"; fg = "#ffffff"; font = 'bold 12px "Malgun Gothic", sans-serif';
           } else if (cell.kind === "vacated") {
             bg = "#f1f5f9"; fg = "#94a3b8"; font = '10.5px "Malgun Gothic", sans-serif';
             disp = cell.text + " (이동)";
@@ -1692,17 +1953,15 @@
         cy += rowH;
       }
 
-      // 외곽선
       ctx.strokeStyle = "#64748b";
       ctx.lineWidth = 1.2;
       ctx.strokeRect(tx, y, singleTableW, tableH);
     });
 
-    // 하단 범례
     ctx.fillStyle = "#475569";
     ctx.font = 'bold 11px "Malgun Gothic", sans-serif';
     ctx.textAlign = "left";
-    ctx.fillText("■ 초록: 바뀔 수업   ■ 분홍: 바뀔 수업(같은날 과목 중복)   취소선: 이동되어 비는 시간", pad, y + tableH + 19);
+    ctx.fillText("■ 초록: 바뀔 수업   ■ 주황: 조정가능 제한   ■ 분홍: 과목 중복   취소선: 이동되어 비는 시간", pad, y + tableH + 19);
 
     canvas.toBlob(async function(blob) {
       if (!blob) { alert("이미지 생성에 실패했습니다."); return; }
@@ -1886,6 +2145,8 @@
       html += '<tr><td class="sticky-col">' + p + '</td>';
       cols.forEach(function(c) {
         const sep = c.isWeekStart ? " week-sep" : "";
+        const dow = getDowFromIso(c.dateIso);
+        const myRest = getRestriction(selectedTeacher, dow, p);
         const mySlots = teacherIdx[selectedTeacher + "|" + c.dateIso + "|" + p] || [];
 
         if (mySlots.length > 0) {
@@ -1893,11 +2154,18 @@
           let cls = "clickable g" + slot.grade + "-cell" + sep;
           if (slot.pending) cls += " pending-cell";
           if (slot.note) cls += " has-note";
+          if (myRest && myRest.level === "hard") cls += " restrict-hard-busy";
+          else if (myRest && myRest.level === "soft") cls += " restrict-soft-busy";
           const isSrc = sourceSlot && sourceSlot.dateIso === slot.dateIso && sourceSlot.period === slot.period && sourceSlot.grade === slot.grade;
           if (isSrc) cls += " src-selected";
 
-          const label = mySlots.map(function(s) { return s.grade + "-1 " + parseClassText(s.raw).subject; }).join(" / ");
-          const tip = slot.note ? (' title="' + escAttr(slot.note) + '"') : "";
+          const rPrefix = myRest ? (myRest.level === "hard" ? "🔒" : "△") : "";
+          const label = rPrefix + mySlots.map(function(s) { return s.grade + "-1 " + parseClassText(s.raw).subject; }).join(" / ");
+          const tipParts = [];
+          if (myRest) tipParts.push("[" + (myRest.level === "hard" ? "이동/배정 절대 불가" : "조정 가능 제한") + (myRest.memo ? ": " + myRest.memo : "") + "]");
+          if (slot.note) tipParts.push(slot.note);
+          const tip = tipParts.length > 0 ? (' title="' + escAttr(tipParts.join("\n")) + '"') : "";
+
           html += '<td class="' + cls + '"' + tip +
                   ' onclick="onTeacherCellClick(\'' + slot.dateIso + '\',' + slot.period + ',' + slot.grade + ')"' +
                   ' oncontextmenu="event.preventDefault(); openSubModalDirect(\'' + slot.dateIso + '\',' + slot.period + ',' + slot.grade + ')">' +
@@ -1907,11 +2175,13 @@
             const plan = computeChainSwap(sourceSlot, c.dateIso, p);
             if (plan) {
               const isPink = plan.dupWarnings.length > 0;
-              const cls = (isPink ? "swap-pink" : "swap-ok") + sep;
+              const isSoft = plan.softWarnings && plan.softWarnings.length > 0;
+              const cls = (isPink ? "swap-pink" : (isSoft ? "swap-soft" : "swap-ok")) + sep;
               const firstPair = plan.pairs[0];
               const pTgt = firstPair.p2;
               let tagHtml = "";
               if (plan.isChain) tagHtml += '<span class="mini-tag tag-chain">연쇄' + plan.pairs.length + '</span>';
+              if (isSoft) tagHtml += '<span class="mini-tag tag-soft">조정</span>';
               if (isPink) tagHtml += '<span class="mini-tag tag-dup">중복</span>';
               const subTxt = firstPair.grade + "-1 " + escHtml(pTgt.subject) + tagHtml +
                              (pTgt.teacher ? "<br>(" + escHtml(pTgt.teacher) + ")" : "");
@@ -1922,7 +2192,15 @@
               return;
             }
           }
-          html += '<td class="' + sep + '"></td>';
+          if (myRest && myRest.level === "hard") {
+            const rTip = ' title="' + escAttr("배정 절대 불가" + (myRest.memo ? " (" + myRest.memo + ")" : "")) + '"';
+            html += '<td class="restrict-hard-cell' + sep + '"' + rTip + '>✕불가</td>';
+          } else if (myRest && myRest.level === "soft") {
+            const rTip = ' title="' + escAttr("조정 가능 제한" + (myRest.memo ? " (" + myRest.memo + ")" : "")) + '"';
+            html += '<td class="restrict-soft-cell' + sep + '"' + rTip + '>△조정</td>';
+          } else {
+            html += '<td class="' + sep + '"></td>';
+          }
         }
       });
       html += '</tr>';
@@ -2017,14 +2295,27 @@
 
   function showWaitingHoverGuide() {
     document.getElementById("middlePanelTitle").textContent = "🔄 1:1 · 연쇄이동 실시간 미리보기";
-    document.getElementById("middlePanelHint").textContent = "초록색(가능) · 분홍색(중복 주의) 칸에 마우스를 올리면 좌우 비교표가 한눈에 표시됩니다.";
+    document.getElementById("middlePanelHint").textContent = "초록(가능) · 주황(조정가능) · 분홍(중복) 칸에 마우스를 올리면 변경 후 비교표가 표시됩니다.";
+    const srcT = parseClassText(sourceSlot.raw).teacher;
+    const srcRest = getRestriction(srcT, getDowFromIso(sourceSlot.dateIso), sourceSlot.period);
+    let restNotice = "";
+    if (srcRest && srcRest.level === "hard") {
+      restNotice = '<div style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:5px;padding:7px 9px;margin:8px 0;font-weight:bold;">' +
+                   '🔒 이 수업은 [이동/배정 절대 불가]' + (srcRest.memo ? ' (' + escHtml(srcRest.memo) + ')' : '') +
+                   '로 지정되어 맞교환이 차단되었습니다. (필요 시 보강만 가능)</div>';
+    } else if (srcRest && srcRest.level === "soft") {
+      restNotice = '<div style="background:#fff8e1;color:#9a3412;border:1px solid #fcd34d;border-radius:5px;padding:7px 9px;margin:8px 0;font-weight:bold;">' +
+                   '△ 이 수업은 [조정 가능 제한]' + (srcRest.memo ? ' (' + escHtml(srcRest.memo) + ')' : '') +
+                   ' 시간입니다. 협의 후 교체할 수 있습니다.</div>';
+    }
     document.getElementById("middlePanelBody").innerHTML =
       '<div class="preview-wrap"><div class="preview-guide">' +
       '<b>선택된 수업:</b> ' + formatDateFull(sourceSlot.dateIso) + ' ' + sourceSlot.period + '교시 (' + sourceSlot.grade + '학년) ' +
-      '<span style="color:var(--blue);font-weight:bold;">' + escHtml(sourceSlot.raw) + '</span><br><br>' +
-      '• <b style="color:var(--green);">초록색 칸</b>: 1:1 맞교환 또는 연쇄이동 가능 (충돌 없음)<br>' +
-      '• <b style="color:#ad1457;">분홍색 칸</b>: 이동 가능하나 같은 날 동일 과목 중복 발생 (클릭 시 진행 가능)<br>' +
-      '• <b>클릭</b>하면 확인 창에서 전체 비교표를 고정 확인하고 <b>클립보드 이미지 복사</b>도 할 수 있습니다.' +
+      '<span style="color:var(--blue);font-weight:bold;">' + escHtml(sourceSlot.raw) + '</span>' + restNotice + '<br>' +
+      '• <b style="color:var(--green);">초록색 칸</b>: 1:1 맞교환 또는 연쇄이동 가능 (충돌·제한 없음)<br>' +
+      '• <b style="color:#c2410c;">주황색 칸</b>: 조정 가능(제한 주의) 시간 포함 — 협의 후 교체 가능<br>' +
+      '• <b style="color:#ad1457;">분홍색 칸</b>: 같은 날 동일 과목 중복 발생 (절대 불가 시간은 자동 제외)<br>' +
+      '• <b>클릭</b>하면 확인 창에서 변경 후 비교표 확인 및 <b>클립보드 이미지 복사</b>가 가능합니다.' +
       '</div></div>';
   }
 
@@ -2048,6 +2339,15 @@
       warnEl.innerHTML = "⚠️ 같은 날 과목 중복 주의:<br>" + plan.dupWarnings.map(escHtml).join("<br>");
     } else {
       warnEl.style.display = "none";
+    }
+    const softEl = document.getElementById("swapSoftWarn");
+    if (softEl) {
+      if (plan.softWarnings && plan.softWarnings.length > 0) {
+        softEl.style.display = "block";
+        softEl.innerHTML = "△ 조정 가능(제한 주의) 시간 포함 — 사전 협의 후 진행해 주세요:<br>" + plan.softWarnings.map(escHtml).join("<br>");
+      } else {
+        softEl.style.display = "none";
+      }
     }
 
     let sHtml = '<b>[' + (plan.isChain ? '연쇄이동 · ' + plan.pairs.length + '개 학년 동시 교체' : '1:1 맞교환') + ']</b><br>';
@@ -2232,17 +2532,45 @@
   function renderFreeTeachersResult() {
     const dIso = document.getElementById("freeDateSel").value;
     const p = parseInt(document.getElementById("freePeriodSel").value, 10);
-    const freeList = [], busyList = [];
+    const dow = getDowFromIso(dIso);
+    const freeList = [], softList = [], hardList = [], busyList = [];
     teacherList.forEach(function(t) {
       const slots = teacherIdx[t + "|" + dIso + "|" + p] || [];
-      if (slots.length === 0) freeList.push(t);
-      else busyList.push(t + " (" + slots.map(function(s) { return s.grade + "-1 " + parseClassText(s.raw).subject; }).join(",") + ")");
+      const r = getRestriction(t, dow, p);
+      if (slots.length === 0) {
+        if (r && r.level === "hard") hardList.push({ t: t, memo: r.memo });
+        else if (r && r.level === "soft") softList.push({ t: t, memo: r.memo });
+        else freeList.push(t);
+      } else {
+        busyList.push(t + " (" + slots.map(function(s) { return s.grade + "-1 " + parseClassText(s.raw).subject; }).join(",") + ")");
+      }
     });
-    let html = '<div style="font-weight:bold;color:var(--green);margin-bottom:6px;">✅ 공강 교사 (' + freeList.length + '명)</div><div class="chip-grid" style="margin-bottom:14px;">';
+    let html = '<div style="font-weight:bold;color:var(--green);margin-bottom:6px;">✅ 공강 교사 (' + freeList.length + '명)</div><div class="chip-grid" style="margin-bottom:12px;">';
     freeList.forEach(function(t) {
       html += '<div class="chip-btn" style="background:#e8f5e9;border-color:#a5d6a7;color:#1b5e20;cursor:default;">' + escHtml(t) + '</div>';
     });
-    html += '</div><div style="font-weight:bold;color:#64748b;margin-bottom:6px;">수업 중인 교사 (' + busyList.length + '명)</div>' +
+    if (freeList.length === 0) html += '<div style="grid-column:1/-1;color:#94a3b8;font-size:12px;">없음</div>';
+    html += '</div>';
+
+    if (softList.length > 0) {
+      html += '<div style="font-weight:bold;color:#c2410c;margin-bottom:6px;">△ 공강 · 조정 가능 제한 (' + softList.length + '명)</div><div class="chip-grid" style="margin-bottom:12px;">';
+      softList.forEach(function(x) {
+        html += '<div class="chip-btn soft-warn" style="cursor:default;">' + escHtml(x.t) +
+                (x.memo ? '<span class="chip-sub">' + escHtml(x.memo) + '</span>' : '<span class="chip-sub">조정가능</span>') + '</div>';
+      });
+      html += '</div>';
+    }
+
+    if (hardList.length > 0) {
+      html += '<div style="font-weight:bold;color:#b91c1c;margin-bottom:6px;">🚫 공강 · 배정 절대 불가 제외 (' + hardList.length + '명)</div><div class="chip-grid" style="margin-bottom:12px;">';
+      hardList.forEach(function(x) {
+        html += '<div class="chip-btn hard-blocked">' + escHtml(x.t) +
+                (x.memo ? '<span class="chip-sub">' + escHtml(x.memo) + '</span>' : '<span class="chip-sub">절대불가</span>') + '</div>';
+      });
+      html += '</div>';
+    }
+
+    html += '<div style="font-weight:bold;color:#64748b;margin-bottom:6px;">수업 중인 교사 (' + busyList.length + '명)</div>' +
             '<div style="font-size:12px;color:#64748b;line-height:1.6;">' + (busyList.map(escHtml).join(", ") || "없음") + '</div>';
     document.getElementById("freeTeachersResult").innerHTML = html;
   }
@@ -2309,7 +2637,7 @@
 
     document.addEventListener("keydown", function(e) {
       if (e.key === "Escape") {
-        ["swapModal","subModal","logsModal","freeModal","studentCalModal","weekPickerModal","imgFallbackModal"].forEach(closeModal);
+        ["swapModal","subModal","logsModal","freeModal","studentCalModal","weekPickerModal","imgFallbackModal","restrictModal"].forEach(closeModal);
         if (sourceSlot) clearSourceSelection();
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
@@ -2444,10 +2772,20 @@
       return '<div class="chip-btn" onclick="pickSubSubject(this,\'' + escAttr(sub) + '\')">' + escHtml(sub) + '</div>';
     }).join("");
 
+    const subDow = getDowFromIso(dateIso);
     document.getElementById("subTeacherChips").innerHTML = teacherList.map(function(t) {
       const busy = teacherIdx[t + "|" + dateIso + "|" + period] || [];
-      const bTxt = busy.length > 0 ? busy.map(function(s) { return s.grade + "-1 " + parseClassText(s.raw).subject; }).join(",") : "공강";
-      return '<div class="chip-btn' + (busy.length > 0 ? ' busy' : '') + '" onclick="pickSubTeacher(this,\'' + escAttr(t) + '\')">' +
+      const r = getRestriction(t, subDow, period);
+      if (r && r.level === "hard") {
+        const hTxt = "✕ 절대불가" + (r.memo ? " (" + r.memo + ")" : "");
+        return '<div class="chip-btn hard-blocked" onclick="showToast(\'' + escAttr("🚫 " + t + " 선생님은 이 시간에 배정 절대 불가입니다.") + '\')">' +
+               escHtml(t) + '<span class="chip-sub">' + escHtml(hTxt) + '</span></div>';
+      }
+      const bTxt = busy.length > 0
+        ? busy.map(function(s) { return s.grade + "-1 " + parseClassText(s.raw).subject; }).join(",") + (r ? " · △조정" : "")
+        : (r ? ("공강 · △조정" + (r.memo ? "(" + r.memo + ")" : "")) : "공강");
+      const cls = busy.length > 0 ? " busy" : (r ? " soft-warn" : "");
+      return '<div class="chip-btn' + cls + '" onclick="pickSubTeacher(this,\'' + escAttr(t) + '\')">' +
              escHtml(t) + '<span class="chip-sub">' + escHtml(bTxt) + '</span></div>';
     }).join("");
 
@@ -2759,10 +3097,19 @@
         html += '<div style="background:#fff8e1;border:1px solid #ffcc80;border-radius:5px;padding:8px;margin-top:7px;">' +
                 '<div style="font-weight:bold;color:#e65100;margin-bottom:6px;">👉 보강 교사 미정 — 배정할 교사를 선택해 주세요 (선택: ' + escHtml(picked || "없음") + ')</div>' +
                 '<div class="chip-grid">';
+        const reqDow = getDowFromIso(dIso);
         teacherList.forEach(function(t) {
           const busy = teacherIdx[t + "|" + dIso + "|" + period] || [];
-          const bTxt = busy.length > 0 ? busy.map(function(s) { return s.grade + "-1"; }).join(",") + " 수업" : "공강";
-          const cls = "chip-btn" + (busy.length > 0 ? " busy" : "") + (picked === t ? " selected" : "");
+          const r = getRestriction(t, reqDow, period);
+          if (r && r.level === "hard") {
+            html += '<div class="chip-btn hard-blocked" onclick="showToast(\'' + escAttr("🚫 " + t + " 선생님은 이 시간에 배정 절대 불가입니다.") + '\')">' +
+                    escHtml(t) + '<span class="chip-sub">✕ 절대불가</span></div>';
+            return;
+          }
+          const bTxt = busy.length > 0
+            ? busy.map(function(s) { return s.grade + "-1"; }).join(",") + " 수업"
+            : (r ? "공강 · △조정" : "공강");
+          const cls = "chip-btn" + (busy.length > 0 ? " busy" : (r ? " soft-warn" : "")) + (picked === t ? " selected" : "");
           html += '<div class="' + cls + '" onclick="assignTeacherForReq(' + idx + ',\'' + escAttr(t) + '\')">' +
                   escHtml(t) + '<span class="chip-sub">' + escHtml(bTxt) + '</span></div>';
         });
@@ -3088,7 +3435,245 @@
     box.scrollTop = Math.max(0, el.offsetTop - box.offsetTop - Math.floor(box.clientHeight / 2) + Math.floor(el.offsetHeight / 2));
   }
 
+
+  // ==========================================
+  // 마스터 전용: 이동/배정금지 등록부 로직
+  // ==========================================
+  let rstDraftMap = {};
+  let rstSelectedTeacher = "";
+  let rstPaintMode = "cycle"; // "cycle" | "hard" | "soft" | "clear"
+
+  function openRestrictModal() {
+    rstDraftMap = {};
+    for (let k in restrictMap) {
+      rstDraftMap[k] = Object.assign({}, restrictMap[k]);
+    }
+    rstSelectedTeacher = (selectedTeacher && teacherList.indexOf(selectedTeacher) > -1)
+      ? selectedTeacher
+      : (teacherList[0] || "");
+    setRstMode("cycle");
+    renderRstModal();
+    openModal("restrictModal");
+  }
+
+  function setRstMode(mode) {
+    rstPaintMode = mode;
+    const ids = {
+      cycle: ["rstModeCycle", "active-cycle"],
+      hard:  ["rstModeHard",  "active-hard"],
+      soft:  ["rstModeSoft",  "active-soft"],
+      clear: ["rstModeClear", "active-clear"]
+    };
+    Object.keys(ids).forEach(function(k) {
+      const el = document.getElementById(ids[k][0]);
+      if (el) el.className = "rst-mode-btn" + (k === mode ? (" " + ids[k][1]) : "");
+    });
+  }
+
+  function selectRstTeacher(t) {
+    rstSelectedTeacher = t;
+    renderRstModal();
+  }
+
+  function getTeacherReferenceSchedule(teacher) {
+    // 현재 체크된 첫 주차(또는 이번 주)를 참고 시간표로 표시
+    const wks = getCheckedWeeksSorted();
+    const refWeek = wks.length > 0 ? wks[0] : findDefaultWeek();
+    const refMap = {}; // "dow|period" -> "1-1 음악"
+    if (!refWeek) return refMap;
+    refWeek.dates.forEach(function(dIso) {
+      const dow = getDowFromIso(dIso);
+      for (let p = 1; p <= maxPeriod; p++) {
+        const list = teacherIdx[teacher + "|" + dIso + "|" + p] || [];
+        if (list.length > 0) {
+          refMap[dow + "|" + p] = list.map(function(s) { return s.grade + "-1 " + parseClassText(s.raw).subject; }).join("/");
+        }
+      }
+    });
+    return refMap;
+  }
+
+  function applyRstStateToCell(teacher, dow, period, nextLevel) {
+    const k = teacher + "|" + dow + "|" + period;
+    if (!nextLevel) {
+      delete rstDraftMap[k];
+    } else {
+      const memoEl = document.getElementById("rstMemoInput");
+      const memo = memoEl ? memoEl.value.trim() : "";
+      const prevMemo = (rstDraftMap[k] && rstDraftMap[k].memo) ? rstDraftMap[k].memo : "";
+      rstDraftMap[k] = {
+        teacher: teacher,
+        dow: dow,
+        period: period,
+        level: nextLevel,
+        memo: memo || prevMemo
+      };
+    }
+  }
+
+  function onRstCellClick(dow, period) {
+    if (!rstSelectedTeacher) return;
+    const k = rstSelectedTeacher + "|" + dow + "|" + period;
+    const cur = rstDraftMap[k] ? rstDraftMap[k].level : "";
+    let next = "";
+    if (rstPaintMode === "cycle") {
+      next = (cur === "") ? "hard" : (cur === "hard" ? "soft" : "");
+    } else if (rstPaintMode === "hard") {
+      next = (cur === "hard") ? "" : "hard";
+    } else if (rstPaintMode === "soft") {
+      next = (cur === "soft") ? "" : "soft";
+    } else {
+      next = "";
+    }
+    applyRstStateToCell(rstSelectedTeacher, dow, period, next);
+    renderRstModal();
+  }
+
+  function onRstDayToggle(dow) {
+    if (!rstSelectedTeacher) return;
+    let allHard = true, allSoft = true;
+    for (let p = 1; p <= maxPeriod; p++) {
+      const lv = rstDraftMap[rstSelectedTeacher + "|" + dow + "|" + p] ? rstDraftMap[rstSelectedTeacher + "|" + dow + "|" + p].level : "";
+      if (lv !== "hard") allHard = false;
+      if (lv !== "soft") allSoft = false;
+    }
+    let next = "";
+    if (rstPaintMode === "cycle") {
+      next = allHard ? "soft" : (allSoft ? "" : "hard");
+    } else if (rstPaintMode === "hard") {
+      next = allHard ? "" : "hard";
+    } else if (rstPaintMode === "soft") {
+      next = allSoft ? "" : "soft";
+    } else {
+      next = "";
+    }
+    for (let p = 1; p <= maxPeriod; p++) {
+      applyRstStateToCell(rstSelectedTeacher, dow, p, next);
+    }
+    renderRstModal();
+  }
+
+  function onRstPeriodToggle(period) {
+    if (!rstSelectedTeacher) return;
+    let allHard = true, allSoft = true;
+    for (let d = 1; d <= 5; d++) {
+      const lv = rstDraftMap[rstSelectedTeacher + "|" + d + "|" + period] ? rstDraftMap[rstSelectedTeacher + "|" + d + "|" + period].level : "";
+      if (lv !== "hard") allHard = false;
+      if (lv !== "soft") allSoft = false;
+    }
+    let next = "";
+    if (rstPaintMode === "cycle") {
+      next = allHard ? "soft" : (allSoft ? "" : "hard");
+    } else if (rstPaintMode === "hard") {
+      next = allHard ? "" : "hard";
+    } else if (rstPaintMode === "soft") {
+      next = allSoft ? "" : "soft";
+    } else {
+      next = "";
+    }
+    for (let d = 1; d <= 5; d++) {
+      applyRstStateToCell(rstSelectedTeacher, d, period, next);
+    }
+    renderRstModal();
+  }
+
+  function clearCurrentTeacherRst() {
+    if (!rstSelectedTeacher) return;
+    Object.keys(rstDraftMap).forEach(function(k) {
+      if (rstDraftMap[k].teacher === rstSelectedTeacher) delete rstDraftMap[k];
+    });
+    renderRstModal();
+  }
+
+  function clearAllRstDraft() {
+    if (!confirm("모든 교사의 이동/배정금지 설정을 초기화할까요? (반영 버튼을 눌러야 시트에 저장됩니다)")) return;
+    rstDraftMap = {};
+    renderRstModal();
+  }
+
+  function renderRstModal() {
+    // 1) 좌측 교사별 카운트 집계
+    const hardCntByT = {}, softCntByT = {};
+    let totalHard = 0, totalSoft = 0;
+    Object.keys(rstDraftMap).forEach(function(k) {
+      const item = rstDraftMap[k];
+      if (item.level === "hard") {
+        hardCntByT[item.teacher] = (hardCntByT[item.teacher] || 0) + 1;
+        totalHard++;
+      } else if (item.level === "soft") {
+        softCntByT[item.teacher] = (softCntByT[item.teacher] || 0) + 1;
+        totalSoft++;
+      }
+    });
+
+    const listEl = document.getElementById("rstTeacherList");
+    listEl.innerHTML = teacherList.map(function(t, idx) {
+      const num = (idx + 1 < 10 ? "0" : "") + (idx + 1);
+      const hc = hardCntByT[t] || 0;
+      const sc = softCntByT[t] || 0;
+      const bHtml = (hc > 0 ? '<span class="rst-b-hard">✕' + hc + '</span>' : '') +
+                    (sc > 0 ? '<span class="rst-b-soft">△' + sc + '</span>' : '');
+      return '<div class="rst-t-item' + (t === rstSelectedTeacher ? ' active' : '') + '" onclick="selectRstTeacher(\'' + escAttr(t) + '\')">' +
+             '<span><span class="teacher-num">' + num + '</span>' + escHtml(t) + '</span>' +
+             '<span class="rst-t-badges">' + bHtml + '</span></div>';
+    }).join("");
+
+    document.getElementById("rstGridTitle").textContent =
+      (rstSelectedTeacher || "-") + " 선생님 이동/배정금지표";
+    document.getElementById("rstTotalSummary").textContent =
+      "전체 설정: 절대불가 " + totalHard + "칸 · 조정가능 " + totalSoft + "칸";
+
+    // 2) 우측 주간 5x7 그리드 (참고 수업 + 현재 제한 상태)
+    const refMap = getTeacherReferenceSchedule(rstSelectedTeacher);
+    const dows = [1, 2, 3, 4, 5];
+    const dowLabels = ["", "월", "화", "수", "목", "금"];
+    let html = '<table class="rst-grid"><thead><tr><th style="width:48px;cursor:default;">교시</th>';
+    dows.forEach(function(d) {
+      html += '<th onclick="onRstDayToggle(' + d + ')" title="클릭하면 ' + dowLabels[d] + '요일 전체 일괄 변경">' + dowLabels[d] + '</th>';
+    });
+    html += '</tr></thead><tbody>';
+
+    for (let p = 1; p <= maxPeriod; p++) {
+      html += '<tr><td class="rst-p-col" onclick="onRstPeriodToggle(' + p + ')" title="클릭하면 ' + p + '교시 월~금 일괄 변경">' + p + '</td>';
+      dows.forEach(function(d) {
+        const k = rstSelectedTeacher + "|" + d + "|" + p;
+        const item = rstDraftMap[k];
+        const refTxt = refMap[d + "|" + p] || "";
+        const stCls = item ? (item.level === "hard" ? " st-hard" : " st-soft") : "";
+        const stLbl = item
+          ? (item.level === "hard" ? "✕ 절대불가" : "△ 조정가능")
+          : "";
+        const memoLbl = (item && item.memo) ? ('<span class="rst-memo-lbl">' + escHtml(item.memo) + '</span>') : "";
+        html += '<td class="rst-cell' + stCls + '" onclick="onRstCellClick(' + d + ',' + p + ')">' +
+                (refTxt ? '<span class="rst-ref-sub">' + escHtml(refTxt) + '</span>' : '') +
+                (stLbl ? '<span class="rst-state-lbl">' + stLbl + '</span>' : '') +
+                memoLbl + '</td>';
+      });
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    document.getElementById("rstGridContainer").innerHTML = html;
+  }
+
+  async function saveRestrictionsToSheet() {
+    const arr = Object.keys(rstDraftMap).map(function(k) { return rstDraftMap[k]; });
+    showLoading("이동/배정금지표를 시트에 저장 중입니다...");
+    try {
+      const res = await apiPost({ action: "saveRestrictions", restrictions: arr }, "배정금지 저장 중...");
+      if (!res.success) throw new Error(res.error || "저장 실패");
+      loadRestrictionsToMap(res.restrictions || arr);
+      closeModal("restrictModal");
+      sourceSlot = null;
+      renderAllWorkViews();
+      showToast("✅ 이동/배정금지표(" + arr.length + "칸)가 시트에 반영되었습니다.");
+    } catch (err) {
+      alert("저장 오류: " + err.message);
+    } finally {
+      hideLoading();
+    }
+  }
+
 </script>
 </body>
 </html>
-Checking site version and comparing deployed code
+Configuring schedule swap validation logic and visual warnings
