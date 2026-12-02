@@ -664,8 +664,29 @@
        ========================================== */
     td.swap-soft { background: #ffe082 !important; cursor: pointer; color: #7c2d12; }
     td.swap-soft:hover { background: #ffd54f !important; outline: 2px solid #e65100; outline-offset: -2px; }
+    td.swap-hard {
+      background: repeating-linear-gradient(
+        -45deg, #ffebee, #ffebee 5px, #ffcdd2 5px, #ffcdd2 10px
+      ) !important;
+      cursor: pointer; color: #b71c1c;
+    }
+    td.swap-hard:hover { background: #ef9a9a !important; outline: 2px solid #b71c1c; outline-offset: -2px; }
     .tag-soft { background: #ef6c00; color: #fff; }
+    .tag-hard { background: #c62828; color: #fff; }
     table.compare-table td.cmp-soft { background: #ef6c00; color: #fff; font-weight: bold; }
+    table.compare-table td.cmp-hard { background: #c62828; color: #fff; font-weight: bold; }
+    table.compare-table td.cmp-vacated-hard {
+      background: #ffebee; color: #b71c1c; font-size: 10px; font-weight: bold;
+      text-decoration: line-through;
+    }
+    table.compare-table td.cmp-vacated-soft {
+      background: #fff8e1; color: #c2410c; font-size: 10px; font-weight: bold;
+      text-decoration: line-through;
+    }
+    .warn-card-hard {
+      background: #ffebee; border-left: 4px solid #c62828; color: #b71c1c;
+      padding: 8px 11px; border-radius: 4px; margin-bottom: 10px; font-size: 12px; font-weight: bold;
+    }
 
     td.restrict-hard-cell {
       background: repeating-linear-gradient(
@@ -787,7 +808,7 @@
               </div>
             </div>
             <div id="mobileSelNote" class="m-sel-note" style="display:none;"></div>
-            <div class="m-sel-hint">초록(가능) · 주황(조정가능) · 분홍(중복) 칸을 눌러 비교표를 확인하세요.</div>
+            <div class="m-sel-hint">초록(가능) · 주황(조정) · 빨강(불가) · 분홍(중복) 칸을 눌러 비교표를 확인하세요.</div>
           </div>
           <div class="panel-bar">
             <div class="panel-title" id="teacherGridTitle">내 시간표</div>
@@ -922,11 +943,12 @@
   <div class="modal-box wide">
     <div class="modal-head"><span>🔄 수업교체 요청 확인</span><span class="modal-close" onclick="closeModal('swapModal')">&times;</span></div>
     <div class="modal-body">
+      <div id="swapHardWarn" class="warn-card-hard" style="display:none;"></div>
       <div id="swapDupWarn" class="warn-card" style="display:none;"></div>
       <div id="swapSoftWarn" class="warn-card-soft" style="display:none;"></div>
       <div id="swapSummaryBox" class="summary-card"></div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;"><span style="font-size:12.5px;font-weight:bold;color:#1e293b;">📊 변경 후(바뀔 형태) 시간표 미리보기</span><span style="font-size:11px;color:#475569;"><b style="color:#2e7d32;">■ 초록</b> 바뀔 수업 · <b style="color:#ef6c00;">■ 주황</b> 조정가능 · <b style="color:#d81b60;">■ 분홍</b> 중복 · <span style="color:#94a3b8;text-decoration:line-through;">취소선</span> 이동되어 비는 시간</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;"><span style="font-size:12.5px;font-weight:bold;color:#1e293b;">📊 변경 후(바뀔 형태) 시간표 미리보기</span><span style="font-size:11px;color:#475569;"><b style="color:#2e7d32;">■ 초록</b> 가능 · <b style="color:#ef6c00;">■ 주황</b> 조정가능 · <b style="color:#c62828;">■ 빨강</b> 절대불가 · <b style="color:#d81b60;">■ 분홍</b> 중복 · <span style="color:#94a3b8;text-decoration:line-through;">취소선</span> 이동되어 비는 시간</span></div>
       <div id="swapModalCompare" class="modal-compare-box"></div>
 
       <div class="form-row">
@@ -1400,13 +1422,23 @@
       if (rt2) { if (tCheck2[rt2]) return null; tCheck2[rt2] = true; }
     }
 
-    // 이동/배정금지표 검증 (절대불가 = 완전 차단, 조정가능 = 경고 표시)
+    // 이동/배정금지표 검증 (절대불가·조정가능 모두 후보로 표시하되 미리보기·확인창에서 명확히 구분)
     const dow1 = getDowFromIso(d1);
     const dow2 = getDowFromIso(d2);
+    const hardWarnings = [];
+    const hardWarnSet = new Set();
+    const hardKeys = new Set();
     const softWarnings = [];
     const softWarnSet = new Set();
     const softKeys = new Set();
 
+    const addHardWarn = function(msg, cellKey) {
+      if (cellKey) hardKeys.add(cellKey);
+      if (!hardWarnSet.has(msg)) {
+        hardWarnSet.add(msg);
+        hardWarnings.push(msg);
+      }
+    };
     const addSoftWarn = function(msg, cellKey) {
       if (cellKey) softKeys.add(cellKey);
       if (!softWarnSet.has(msg)) {
@@ -1434,10 +1466,11 @@
         const ck = checks[c];
         const r = getRestriction(ck.t, ck.dow, ck.p);
         if (!r) continue;
-        if (r.level === "hard") return null; // 절대 불가 -> 교체 후보에서 완전 제외
-        if (r.level === "soft") {
-          const memoStr = r.memo ? (" (" + r.memo + ")") : "";
-          addSoftWarn(ck.t + " " + formatDayHeader(ck.dIso) + " " + ck.p + "교시 " + ck.kind + memoStr, ck.key);
+        const memoStr = r.memo ? (" (" + r.memo + ")") : "";
+        if (r.level === "hard") {
+          addHardWarn(ck.t + " " + formatDayHeader(ck.dIso) + " " + ck.p + "교시 " + ck.kind + " [절대불가]" + memoStr, ck.key);
+        } else if (r.level === "soft") {
+          addSoftWarn(ck.t + " " + formatDayHeader(ck.dIso) + " " + ck.p + "교시 " + ck.kind + " [조정가능]" + memoStr, ck.key);
         }
       }
     }
@@ -1478,13 +1511,15 @@
       involvedTeachers: involvedTeachers,
       dupWarnings: dupWarnings,
       dupKeys: dupKeys,
+      hardWarnings: hardWarnings,
+      hardKeys: hardKeys,
       softWarnings: softWarnings,
       softKeys: softKeys
     };
   }
 
   // 교체 후("바뀔 형태") 셀 상태 계산 헬퍼
-  // 반환: { text: 표시텍스트, kind: "normal" | "moved_ok" | "moved_pink" | "moved_soft" | "vacated" }
+  // 반환: { text: 표시텍스트, kind: "normal" | "moved_ok" | "moved_hard" | "moved_pink" | "moved_soft" | "vacated" | "vacated_hard" | "vacated_soft" }
   function getAfterSwapCellState(plan, teacher, dIso, period) {
     const isSlot1 = (dIso === plan.d1 && period === plan.p1);
     const isSlot2 = (dIso === plan.d2 && period === plan.p2);
@@ -1500,8 +1535,10 @@
     const swappedGrades = new Set(plan.pairs.map(function(pr) { return pr.grade; }));
     const afterItems = [];
     let hasMovedIn = false;
+    let isHardMoved = false;
     let isDupMoved = false;
     let isSoftMoved = false;
+    const ck = teacher + "|" + dIso + "|" + period;
 
     origList.forEach(function(s) {
       if (!swappedGrades.has(s.grade)) {
@@ -1514,7 +1551,7 @@
       if (incoming.teacher === teacher) {
         afterItems.push(pr.grade + "-1 " + incoming.subject);
         hasMovedIn = true;
-        const ck = teacher + "|" + dIso + "|" + period;
+        if (plan.hardKeys && plan.hardKeys.has(ck)) isHardMoved = true;
         if (plan.dupKeys && plan.dupKeys.has(ck)) isDupMoved = true;
         if (plan.softKeys && plan.softKeys.has(ck)) isSoftMoved = true;
       }
@@ -1523,7 +1560,7 @@
     if (hasMovedIn) {
       return {
         text: afterItems.join("/"),
-        kind: isDupMoved ? "moved_pink" : (isSoftMoved ? "moved_soft" : "moved_ok")
+        kind: isHardMoved ? "moved_hard" : (isDupMoved ? "moved_pink" : (isSoftMoved ? "moved_soft" : "moved_ok"))
       };
     }
 
@@ -1539,6 +1576,12 @@
       }
     });
     if (movedOut.length > 0) {
+      if (plan.hardKeys && plan.hardKeys.has(ck)) {
+        return { text: movedOut.join("/"), kind: "vacated_hard" };
+      }
+      if (plan.softKeys && plan.softKeys.has(ck)) {
+        return { text: movedOut.join("/"), kind: "vacated_soft" };
+      }
       return { text: movedOut.join("/"), kind: "vacated" };
     }
 
@@ -1562,11 +1605,14 @@
         tCols.forEach(function(t) {
           const cell = getAfterSwapCellState(plan, t, dIso, p);
           let cls = "";
+          let disp = cell.text;
           if (cell.kind === "moved_ok") cls = "cmp-ok";
+          else if (cell.kind === "moved_hard") { cls = "cmp-hard"; disp = "✕ " + cell.text; }
           else if (cell.kind === "moved_pink") cls = "cmp-pink";
-          else if (cell.kind === "moved_soft") cls = "cmp-soft";
-          else if (cell.kind === "vacated") cls = "cmp-vacated";
-          const disp = cell.kind === "vacated" ? (cell.text + " (이동)") : cell.text;
+          else if (cell.kind === "moved_soft") { cls = "cmp-soft"; disp = "△ " + cell.text; }
+          else if (cell.kind === "vacated_hard") { cls = "cmp-vacated-hard"; disp = cell.text + "(불가)"; }
+          else if (cell.kind === "vacated_soft") { cls = "cmp-vacated-soft"; disp = cell.text + "(조정)"; }
+          else if (cell.kind === "vacated") { cls = "cmp-vacated"; disp = cell.text + " (이동)"; }
           html += '<td class="' + cls + '" title="' + escAttr(disp) + '">' + escHtml(disp) + '</td>';
         });
         html += '</tr>';
@@ -1581,21 +1627,27 @@
     if (!plan) return;
     let html = '<div class="preview-wrap">' + buildCompareTablesHtml(plan);
     html += '<div class="preview-guide">';
+    const hasHard = plan.hardWarnings && plan.hardWarnings.length > 0;
     const hasDup = plan.dupWarnings && plan.dupWarnings.length > 0;
     const hasSoft = plan.softWarnings && plan.softWarnings.length > 0;
 
-    if (hasDup) {
-      html += '<div style="color:#ad1457;font-weight:bold;font-size:12.5px;margin-bottom:4px;">⚠️ ' +
-              (plan.isChain ? "연쇄이동(" + plan.pairs.length + "개 학년)" : "1:1 맞교환") + ' · 같은 날 중복 주의</div>';
-      html += '<div style="background:#fce4ec;color:#880e4f;padding:4px 7px;border-radius:4px;margin-bottom:5px;font-size:11.5px;">' +
-              plan.dupWarnings.map(escHtml).join("<br>") + '</div>';
+    if (hasHard) {
+      html += '<div style="color:#b71c1c;font-weight:bold;font-size:12.5px;margin-bottom:4px;">🚫 ' +
+              (plan.isChain ? "연쇄이동(" + plan.pairs.length + "개 학년)" : "1:1 맞교환") + ' · 절대 불가 시간 포함</div>';
+      html += '<div style="background:#ffebee;color:#b71c1c;padding:4px 7px;border-radius:4px;margin-bottom:5px;font-size:11.5px;border:1px solid #ef9a9a;">' +
+              plan.hardWarnings.map(escHtml).join("<br>") + '</div>';
     }
     if (hasSoft) {
       html += '<div style="color:#c2410c;font-weight:bold;font-size:12.5px;margin-bottom:4px;">△ 조정 가능(제한 주의) 시간 포함</div>';
       html += '<div style="background:#fff8e1;color:#9a3412;padding:4px 7px;border-radius:4px;margin-bottom:5px;font-size:11.5px;border:1px solid #fcd34d;">' +
               plan.softWarnings.map(escHtml).join("<br>") + '</div>';
     }
-    if (!hasDup && !hasSoft) {
+    if (hasDup) {
+      html += '<div style="color:#ad1457;font-weight:bold;font-size:12.5px;margin-bottom:4px;">⚠️ 같은 날 과목 중복 주의</div>';
+      html += '<div style="background:#fce4ec;color:#880e4f;padding:4px 7px;border-radius:4px;margin-bottom:5px;font-size:11.5px;">' +
+              plan.dupWarnings.map(escHtml).join("<br>") + '</div>';
+    }
+    if (!hasHard && !hasDup && !hasSoft) {
       html += '<div style="color:var(--green);font-weight:bold;font-size:12.5px;margin-bottom:4px;">✅ ' +
               (plan.isChain ? "연쇄이동(" + plan.pairs.length + "개 학년) 성립" : "1:1 맞교환 가능") + ' (변경 후 미리보기)</div>';
     }
@@ -1605,9 +1657,10 @@
               formatDayHeader(plan.d2) + ' ' + plan.p2 + '교시 <b>' + escHtml(pr.s2.raw) + '</b><br>';
     });
     html += '<div style="margin-top:6px;color:#475569;font-size:11px;">' +
-            '<span style="color:#2e7d32;font-weight:bold;">■ 초록</span> 바뀔 수업 · ' +
+            '<span style="color:#2e7d32;font-weight:bold;">■ 초록</span> 가능 · ' +
             '<span style="color:#ef6c00;font-weight:bold;">■ 주황</span> 조정가능 · ' +
-            '<span style="color:#94a3b8;text-decoration:line-through;">취소선</span> 이동되어 비는 시간<br>' +
+            '<span style="color:#c62828;font-weight:bold;">■ 빨강</span> 절대불가 · ' +
+            '<span style="color:#94a3b8;text-decoration:line-through;">취소선</span> 비는 시간<br>' +
             '클릭하면 확인 창에서 고정 확인 및 <b>이미지 복사(Ctrl+V)</b>가 가능합니다.</div></div></div>';
     document.getElementById("middlePanelBody").innerHTML = html;
   }
@@ -1620,13 +1673,14 @@
     const sameDay = (plan.d1 === plan.d2);
     const daysToShow = sameDay ? [plan.d1] : [plan.d1, plan.d2];
     const tCols = plan.involvedTeachers.length > 0 ? plan.involvedTeachers : [selectedTeacher || "교사"];
+    const hasHard = plan.hardWarnings && plan.hardWarnings.length > 0;
     const hasDup = plan.dupWarnings && plan.dupWarnings.length > 0;
     const hasSoft = plan.softWarnings && plan.softWarnings.length > 0;
 
     const pad = 18;
     const headerH = 42;
     const lineH = 22;
-    const summaryH = 18 + plan.pairs.length * lineH + (hasDup ? 22 : 0) + (hasSoft ? 22 : 0);
+    const summaryH = 18 + plan.pairs.length * lineH + (hasHard ? 22 : 0) + (hasSoft ? 22 : 0) + (hasDup ? 22 : 0);
 
     const colPeriodW = 46;
     const colTeacherW = 104;
@@ -1639,7 +1693,7 @@
     const tableH = dayHeadH + thH + maxPeriod * rowH;
     const footerH = 30;
 
-    const canvasW = Math.max(560, tablesTotalW + pad * 2);
+    const canvasW = Math.max(580, tablesTotalW + pad * 2);
     const canvasH = headerH + pad + summaryH + 14 + tableH + footerH + pad;
 
     const dpr = 2;
@@ -1687,16 +1741,22 @@
       ctx.fillText(txt, pad + 12, sy);
       sy += lineH;
     });
-    if (hasDup) {
-      ctx.fillStyle = "#ad1457";
+    if (hasHard) {
+      ctx.fillStyle = "#b71c1c";
       ctx.font = 'bold 11.5px "Malgun Gothic", sans-serif';
-      ctx.fillText("※ 같은 날 과목 중복 주의: " + plan.dupWarnings.join(" / "), pad + 12, sy, canvasW - pad * 2 - 20);
+      ctx.fillText("🚫 절대 불가 포함: " + plan.hardWarnings.join(" / "), pad + 12, sy, canvasW - pad * 2 - 20);
       sy += 22;
     }
     if (hasSoft) {
       ctx.fillStyle = "#c2410c";
       ctx.font = 'bold 11.5px "Malgun Gothic", sans-serif';
       ctx.fillText("△ 조정 가능(제한 주의): " + plan.softWarnings.join(" / "), pad + 12, sy, canvasW - pad * 2 - 20);
+      sy += 22;
+    }
+    if (hasDup) {
+      ctx.fillStyle = "#ad1457";
+      ctx.font = 'bold 11.5px "Malgun Gothic", sans-serif';
+      ctx.fillText("※ 같은 날 과목 중복 주의: " + plan.dupWarnings.join(" / "), pad + 12, sy, canvasW - pad * 2 - 20);
     }
 
     y += summaryH + 14;
@@ -1747,16 +1807,28 @@
           let fg = "#222222";
           let font = '11.5px "Malgun Gothic", sans-serif';
           let disp = cell.text;
+          let strike = false;
+          let strikeColor = "#94a3b8";
 
           if (cell.kind === "moved_ok") {
             bg = "#2e7d32"; fg = "#ffffff"; font = 'bold 12px "Malgun Gothic", sans-serif';
+          } else if (cell.kind === "moved_hard") {
+            bg = "#c62828"; fg = "#ffffff"; font = 'bold 12px "Malgun Gothic", sans-serif';
+            disp = "✕ " + cell.text;
           } else if (cell.kind === "moved_pink") {
             bg = "#d81b60"; fg = "#ffffff"; font = 'bold 12px "Malgun Gothic", sans-serif';
           } else if (cell.kind === "moved_soft") {
             bg = "#ef6c00"; fg = "#ffffff"; font = 'bold 12px "Malgun Gothic", sans-serif';
+            disp = "△ " + cell.text;
+          } else if (cell.kind === "vacated_hard") {
+            bg = "#ffebee"; fg = "#b71c1c"; font = 'bold 10.5px "Malgun Gothic", sans-serif';
+            disp = cell.text + "(불가)"; strike = true; strikeColor = "#b71c1c";
+          } else if (cell.kind === "vacated_soft") {
+            bg = "#fff8e1"; fg = "#c2410c"; font = 'bold 10.5px "Malgun Gothic", sans-serif';
+            disp = cell.text + "(조정)"; strike = true; strikeColor = "#c2410c";
           } else if (cell.kind === "vacated") {
             bg = "#f1f5f9"; fg = "#94a3b8"; font = '10.5px "Malgun Gothic", sans-serif';
-            disp = cell.text + " (이동)";
+            disp = cell.text + " (이동)"; strike = true;
           }
 
           ctx.fillStyle = bg;
@@ -1768,9 +1840,9 @@
             ctx.fillStyle = fg;
             ctx.font = font;
             ctx.fillText(disp, cx + colTeacherW / 2, cy + rowH / 2, colTeacherW - 8);
-            if (cell.kind === "vacated") {
+            if (strike) {
               const tw = Math.min(ctx.measureText(disp).width, colTeacherW - 10);
-              ctx.strokeStyle = "#94a3b8";
+              ctx.strokeStyle = strikeColor;
               ctx.lineWidth = 1;
               ctx.beginPath();
               ctx.moveTo(cx + (colTeacherW - tw) / 2, cy + rowH / 2);
@@ -1790,7 +1862,7 @@
     ctx.fillStyle = "#475569";
     ctx.font = 'bold 11px "Malgun Gothic", sans-serif';
     ctx.textAlign = "left";
-    ctx.fillText("■ 초록: 바뀔 수업   ■ 주황: 조정가능 제한   ■ 분홍: 과목 중복   취소선: 이동되어 비는 시간", pad, y + tableH + 19);
+    ctx.fillText("■ 초록: 가능   ■ 주황: 조정가능   ■ 빨강: 절대불가   ■ 분홍: 과목중복   취소선: 비는 시간", pad, y + tableH + 19);
 
     canvas.toBlob(async function(blob) {
       if (!blob) { alert("이미지 생성에 실패했습니다."); return; }
@@ -2003,18 +2075,22 @@
           if (sourceSlot) {
             const plan = computeChainSwap(sourceSlot, c.dateIso, p);
             if (plan) {
-              const isPink = plan.dupWarnings.length > 0;
+              const isHard = plan.hardWarnings && plan.hardWarnings.length > 0;
+              const isPink = plan.dupWarnings && plan.dupWarnings.length > 0;
               const isSoft = plan.softWarnings && plan.softWarnings.length > 0;
-              const cls = (isPink ? "swap-pink" : (isSoft ? "swap-soft" : "swap-ok")) + sep;
+              const cls = (isHard ? "swap-hard" : (isPink ? "swap-pink" : (isSoft ? "swap-soft" : "swap-ok"))) + sep;
               const firstPair = plan.pairs[0];
               const pTgt = firstPair.p2;
               let tagHtml = "";
               if (plan.isChain) tagHtml += '<span class="mini-tag tag-chain">연쇄' + plan.pairs.length + '</span>';
+              if (isHard) tagHtml += '<span class="mini-tag tag-hard">불가</span>';
               if (isSoft) tagHtml += '<span class="mini-tag tag-soft">조정</span>';
               if (isPink) tagHtml += '<span class="mini-tag tag-dup">중복</span>';
               const subTxt = firstPair.grade + "-1 " + escHtml(pTgt.subject) + tagHtml +
                              (pTgt.teacher ? "<br>(" + escHtml(pTgt.teacher) + ")" : "");
-              html += '<td class="' + cls + '"' +
+              const tipArr = [].concat(plan.hardWarnings || [], plan.softWarnings || [], plan.dupWarnings || []);
+              const candTip = tipArr.length > 0 ? (' title="' + escAttr(tipArr.join("\n")) + '"') : "";
+              html += '<td class="' + cls + '"' + candTip +
                       ' onmouseenter="onHoverSwapTarget(\'' + c.dateIso + '\',' + p + ')"' +
                       ' onclick="onClickSwapTarget(\'' + c.dateIso + '\',' + p + ')">' +
                       '<div class="cand-sub">' + subTxt + '</div></td>';
@@ -2131,7 +2207,7 @@
     if (srcRest && srcRest.level === "hard") {
       restNotice = '<div style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:5px;padding:7px 9px;margin:8px 0;font-weight:bold;">' +
                    '🔒 이 수업은 [이동/배정 절대 불가]' + (srcRest.memo ? ' (' + escHtml(srcRest.memo) + ')' : '') +
-                   '로 지정되어 맞교환이 차단되었습니다. (필요 시 보강만 가능)</div>';
+                   '로 지정되어 있습니다. (후보 칸에 빨강 [불가]로 표시됩니다)</div>';
     } else if (srcRest && srcRest.level === "soft") {
       restNotice = '<div style="background:#fff8e1;color:#9a3412;border:1px solid #fcd34d;border-radius:5px;padding:7px 9px;margin:8px 0;font-weight:bold;">' +
                    '△ 이 수업은 [조정 가능 제한]' + (srcRest.memo ? ' (' + escHtml(srcRest.memo) + ')' : '') +
@@ -2143,7 +2219,8 @@
       '<span style="color:var(--blue);font-weight:bold;">' + escHtml(sourceSlot.raw) + '</span>' + restNotice + '<br>' +
       '• <b style="color:var(--green);">초록색 칸</b>: 1:1 맞교환 또는 연쇄이동 가능 (충돌·제한 없음)<br>' +
       '• <b style="color:#c2410c;">주황색 칸</b>: 조정 가능(제한 주의) 시간 포함 — 협의 후 교체 가능<br>' +
-      '• <b style="color:#ad1457;">분홍색 칸</b>: 같은 날 동일 과목 중복 발생 (절대 불가 시간은 자동 제외)<br>' +
+      '• <b style="color:#b71c1c;">빨강 빗금 칸</b>: 이동/배정 절대 불가 시간 포함 (미리보기·확인창에서 사유 확인)<br>' +
+      '• <b style="color:#ad1457;">분홍색 칸</b>: 같은 날 동일 과목 중복 발생<br>' +
       '• <b>클릭</b>하면 확인 창에서 변경 후 비교표 확인 및 <b>클립보드 이미지 복사</b>가 가능합니다.' +
       '</div></div>';
   }
@@ -2168,6 +2245,15 @@
       warnEl.innerHTML = "⚠️ 같은 날 과목 중복 주의:<br>" + plan.dupWarnings.map(escHtml).join("<br>");
     } else {
       warnEl.style.display = "none";
+    }
+    const hardEl = document.getElementById("swapHardWarn");
+    if (hardEl) {
+      if (plan.hardWarnings && plan.hardWarnings.length > 0) {
+        hardEl.style.display = "block";
+        hardEl.innerHTML = "🚫 이동/배정 절대 불가 시간 포함 (교체 불가 대상 확인):<br>" + plan.hardWarnings.map(escHtml).join("<br>");
+      } else {
+        hardEl.style.display = "none";
+      }
     }
     const softEl = document.getElementById("swapSoftWarn");
     if (softEl) {
@@ -2199,6 +2285,14 @@
 
   function confirmAddSwap() {
     if (!pendingSwapPlan) return;
+    if (pendingSwapPlan.hardWarnings && pendingSwapPlan.hardWarnings.length > 0) {
+      const ok = confirm(
+        "🚫 [절대 불가]로 지정된 시간이 포함되어 있습니다.\n\n" +
+        pendingSwapPlan.hardWarnings.join("\n") +
+        "\n\n그래도 목록에 추가하시겠습니까?"
+      );
+      if (!ok) return;
+    }
     const rObj = getReasonPayload("swap");
     if (!rObj.reason) { alert("사유를 입력해 주세요."); return; }
     queue.push(buildSwapOpFromPlan(pendingSwapPlan, rObj));
@@ -3048,4 +3142,4 @@
 </script>
 </body>
 </html>
-Configuring schedule swap validation logic and visual warnings
+Configuring scheduling constraint conflict warnings for teacher swaps
