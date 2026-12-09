@@ -406,6 +406,7 @@
       flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
       padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--bg);
     }
+    .list-body > * { flex-shrink: 0; }
     .list-foot {
       padding: 10px 14px; border-top: 1px solid var(--border); background: var(--surface);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
@@ -515,6 +516,7 @@
       flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
       padding: 14px 16px; background: var(--bg); display: flex; flex-direction: column; gap: 12px;
     }
+    .sheet-body > * { flex-shrink: 0; }
     .sheet-foot {
       padding: 10px 16px max(12px, env(safe-area-inset-bottom));
       border-top: 1px solid var(--border); background: var(--surface);
@@ -1113,10 +1115,15 @@
     "회양관", "시청각실", "컴퓨터실", "가정실", "보건실"
   ]);
   const HOLIDAY_KEYWORDS = [
-    "공휴일", "성탄절", "겨울방학", "여름방학", "개학식", "방학식",
-    "졸업식", "입학식", "재량휴업", "노동절", "현충일", "어린이날",
-    "추석", "광복절", "개천절", "한글날"
+    "공휴일", "성탄절", "신정", "설날", "대체휴일", "대체공휴일", "연휴",
+    "겨울방학", "여름방학", "개학식", "방학식", "졸업식", "입학식",
+    "재량휴업", "휴업일", "노동절", "현충일", "어린이날", "추석", "광복절", "개천절", "한글날"
   ];
+  function isHolidayText(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return false;
+    return HOLIDAY_KEYWORDS.some(function(k) { return s.indexOf(k) >= 0; });
+  }
 
   /* ============================================================
      전역 상태
@@ -1685,7 +1692,7 @@
           if (cell.kind === "moved_ok") cls = "cmp-ok";
           else if (cell.kind === "moved_hard") { cls = "cmp-hard"; disp = "✕ " + cell.text; }
           else if (cell.kind === "moved_pink") cls = "cmp-pink";
-          else if (cell.kind === "moved_soft") { cls = "cmp-soft"; disp = "△ " + cell.text; }
+          else if (cell.kind === "moved_soft") cls = "cmp-soft";
           else if (cell.kind === "vacated_hard") { cls = "cmp-vacated-hard"; disp = cell.text + "(불가)"; }
           else if (cell.kind === "vacated_soft") { cls = "cmp-vacated-soft"; disp = cell.text + "(조정)"; }
           else if (cell.kind === "vacated") { cls = "cmp-vacated"; disp = cell.text + " (이동)"; }
@@ -1984,7 +1991,24 @@
     return { empty: false, raw: s, subj: s, teacher: "", subType: "", isHoliday: isHoliday };
   }
 
-  // 교사용(실명) vs 학생용 기본시간표(김**) 비교 시 과목명+선생님 첫 글자로 스마트 비교!
+  function normalizeSubjectName(subj) {
+    let s = String(subj || "").trim();
+    s = s.replace(/^\((?:주|창|자|동|진|봉)\)\s*/, "");
+    s = s.replace(/[·ㆍ\s]+/g, "");
+    const aliasMap = {
+      "기술가정": "기가",
+      "자율자치활동": "자율",
+      "자율활동": "자율",
+      "동아리활동": "동아리",
+      "진로활동": "진로",
+      "봉사활동": "봉사",
+      "학교스포츠클럽": "스포츠",
+      "스포츠클럽": "스포츠"
+    };
+    return aliasMap[s] || s;
+  }
+
+  // 교사용(실명) vs 학생용 기본시간표(김**) 비교 시 과목명(약칭 보정)+선생님 첫 글자로 스마트 비교!
   function isStudentSlotChanged(actualRaw, baseRaw, hasNote, isHoliday) {
     if (isHoliday) return false;
     const a = String(actualRaw || "").trim();
@@ -1993,7 +2017,7 @@
     if (hasNote) return true;
     if (!b) return true;
     const pa = parseClassText(a), pb = parseClassText(b);
-    if (pa.subject !== pb.subject) return true;
+    if (normalizeSubjectName(pa.subject) !== normalizeSubjectName(pb.subject)) return true;
     if (pb.teacher && pa.teacher) {
       if (pb.teacher.indexOf("*") >= 0) {
         return pa.teacher.charAt(0) !== pb.teacher.charAt(0);
@@ -2181,11 +2205,20 @@
     targetWeeks.forEach(function(w) {
       w.dates.forEach(function(dIso) {
         for (let p = 1; p <= maxPeriod; p++) {
+          // 내가 공강인 시간(또는 같은 학년 내 내 다른 수업)에 대해 교체 가능 여부 자동 계산
           const mySlots = teacherIdx[selectedTeacher + "|" + dIso + "|" + p] || [];
-          if (mySlots.length > 0) continue;
+          if (mySlots.length > 0) {
+            // 같은 학년 본인 수업끼리 맞교환은 의미 없으므로 제외
+            continue;
+          }
           const plan = computeChainSwap(wiz.sourceSlot, dIso, p);
           if (plan) {
-            wiz.candidates.push({ week: w, plan: plan });
+            const invalidTarget = plan.pairs.some(function(pr) {
+              return !pr.p2.teacher || NON_TEACHER_PARENS.has(pr.p2.teacher) || isHolidayText(pr.s2.raw) || isHolidayText(pr.s1.raw);
+            });
+            if (!invalidTarget) {
+              wiz.candidates.push({ week: w, plan: plan });
+            }
           }
         }
       });
@@ -2257,6 +2290,7 @@
   }
 
   function renderWizard() {
+    // 단계 표시 갱신
     const p1 = document.getElementById("wizStep1Pill");
     const p2 = document.getElementById("wizStep2Pill");
     const p3 = document.getElementById("wizStep3Pill");
@@ -2286,7 +2320,7 @@
 
       if (w) {
         let total = 0;
-        w.dates5.forEach(function(dIso) {
+        w.dates5.forEach(function(dIso, dIdx) {
           const dayItems = [];
           for (let p = 1; p <= maxPeriod; p++) {
             const slots = teacherIdx[selectedTeacher + "|" + dIso + "|" + p] || [];
@@ -2356,6 +2390,7 @@
         if (filtered.length === 0) {
           html += '<div class="empty-state"><div class="emo">🔍</div><div class="txt">선택한 범위에서 조건에 맞는 교체 후보가 없습니다.<br>상단에서 <b>[앞으로 4주]</b>나 <b>[특정 주 선택]</b>으로 범위를 넓혀 보세요!</div></div>';
         } else {
+          // 주차별로 묶어서 표시 (같은 주 안에서는 '바로 가능' 우선 정렬)
           const groups = [];
           const gMap = {};
           filtered.forEach(function(item, fIdx) {
@@ -2403,12 +2438,14 @@
         bodyEl.innerHTML = html;
         footEl.innerHTML = '<button class="btn btn-light" type="button" onclick="setWizStep(1)">‹ 이전</button><span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">후보를 누르면 변경 후 미리보기가 열립니다</span>';
       } else {
+        // 보강 요청 폼
         const subDow = getDowFromIso(src.dateIso);
         let subjHtml = subjectList.map(function(sub) {
           return '<div class="pick-chip' + (sub === wiz.subSubject ? ' selected' : '') + '" onclick="pickWizSubSubject(\'' + escAttr(sub) + '\')">' + escHtml(sub) + '</div>';
         }).join("");
 
         let tHtml = '<div class="pick-chip undecided' + (wiz.subUndecided ? ' selected' : '') + '" onclick="pickWizSubUndecided()">❓ 교사 미정 (일과계 마스터 배정 요청)</div>';
+        // 공강 교사를 먼저 보여주기 위해 정렬
         const sortedTeachers = teacherList.slice().sort(function(a, b) {
           const ba = (teacherIdx[a + "|" + src.dateIso + "|" + src.period] || []).length;
           const bb = (teacherIdx[b + "|" + src.dateIso + "|" + src.period] || []).length;
