@@ -172,11 +172,16 @@
     .nav-badge.show { display: inline-block; }
 
     .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .teacher-sel {
-      height: 32px; padding: 0 8px; border-radius: 10px;
+    .teacher-btn {
+      height: 32px; padding: 0 10px; border-radius: 10px;
       border: 1.5px solid var(--border-strong); background: var(--surface-soft); color: var(--text);
-      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; max-width: 92px;
+      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      transition: transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease;
     }
+    .teacher-btn:hover { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .teacher-btn:active { transform: scale(0.95); }
+    .teacher-btn .t-caret { font-size: 10px; opacity: 0.7; }
     .cta-req-btn {
       height: 34px; padding: 0 13px; border-radius: 10px; border: none;
       background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff;
@@ -475,147 +480,194 @@
     .m-nav-badge.show { display: flex; }
 
     /* ======================================================
-       교체·보강 요청 팝업 마법사 (핵심!)
+       중앙 팝업 모달 시스템 (슬라이드 없이 깔끔한 팝업 통일!)
     ====================================================== */
     .modal-overlay {
       display: none; position: fixed; inset: 0;
       background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-      z-index: 1000; justify-content: center; align-items: flex-end;
+      z-index: 1000; justify-content: center; align-items: center; padding: 10px;
     }
-    .modal-overlay.open { display: flex; animation: fadeIn 0.15s ease; }
-    .modal-overlay.center { align-items: center; padding: 14px; }
+    .modal-overlay.open { display: flex; animation: fadeIn 0.14s ease; }
+    .modal-overlay.layer-2 { z-index: 1120; background: rgba(15, 23, 42, 0.62); }
+    .modal-overlay.layer-top { z-index: 1200; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     .sheet {
-      width: 100%; max-width: 660px; max-height: 90dvh;
-      background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 520px; max-height: 88dvh;
+      background: var(--surface); border-radius: 22px; box-shadow: var(--shadow-lg);
       display: flex; flex-direction: column; overflow: hidden;
-      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: popIn 0.17s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .modal-overlay.center .sheet {
-      border-radius: 22px; max-width: 520px; max-height: 86dvh;
-      animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .sheet.wide { max-width: 760px; }
-    @keyframes slideUp { from { transform: translateY(32px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+    .sheet.wide { max-width: 720px; max-height: 92dvh; }
+    .sheet.wiz-grid-mode { height: min(90dvh, 720px); }
     @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 9px auto 0; flex-shrink: 0; }
     .sheet-header {
-      padding: 12px 18px; border-bottom: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
+      padding: 11px 16px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 7px; flex-shrink: 0;
     }
     .sheet-header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .sheet-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; }
+    .sheet-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; }
     .sheet-close {
       width: 30px; height: 30px; border-radius: 999px; border: none;
       background: var(--surface-soft); color: var(--text-sub); font-size: 19px; cursor: pointer;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .sheet-body {
-      flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: 14px 16px; background: var(--bg); display: flex; flex-direction: column; gap: 12px;
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 14px; background: var(--bg); display: flex; flex-direction: column; gap: 10px;
     }
     .sheet-body > * { flex-shrink: 0; }
+    .sheet.wiz-grid-mode .sheet-body {
+      overflow: hidden; padding: 9px 10px; gap: 7px;
+    }
     .sheet-foot {
-      padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+      padding: 9px 14px max(10px, env(safe-area-inset-bottom));
       border-top: 1px solid var(--border); background: var(--surface);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
     }
 
-    /* 마법사 내부 요소 */
+    /* 교사 선택 대형 팝업 그리드 */
+    .teacher-picker-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px;
+    }
+    @media (min-width: 520px) {
+      .teacher-picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .teacher-tile {
+      min-height: 52px; padding: 10px 6px; border-radius: 14px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      box-shadow: var(--shadow-sm); transition: transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .teacher-tile:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+    .teacher-tile:active { transform: scale(0.95); }
+    .teacher-tile.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    /* 마법사 내부 요소 (주간 시간표 기반 교체 UI) */
     .step-bar {
-      display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--text-muted);
+      display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--text-muted); flex-wrap: wrap;
     }
     .step-pill {
-      padding: 3px 9px; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border);
+      padding: 2.5px 8px; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border);
     }
     .step-pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); font-weight: 800; }
     .step-pill.done { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
 
     .selected-slot-banner {
-      background: var(--surface); border: 1.5px solid var(--accent-border); border-radius: 14px;
-      padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1.5px solid var(--accent-border); border-radius: 12px;
+      padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .sel-slot-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .sel-slot-sub { font-size: 11.5px; font-weight: 700; color: var(--accent); }
-    .sel-slot-main { font-size: 15px; font-weight: 800; color: var(--text); }
+    .sel-slot-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .sel-slot-sub { font-size: 10.5px; font-weight: 700; color: var(--accent); }
+    .sel-slot-main { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .mode-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--surface); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      background: var(--surface); padding: 3px; border-radius: 11px; border: 1px solid var(--border);
     }
     .mode-tab {
-      height: 38px; border: none; border-radius: 9px; background: transparent; color: var(--text-sub);
-      font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      height: 33px; border: none; border-radius: 8px; background: transparent; color: var(--text-sub);
+      font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
     }
     .mode-tab.active { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
 
-    .range-bar {
-      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    /* 팝업 내 주간 시간표 카드 & 교체 후보 셀 */
+    .wiz-tt-card {
+      flex: 1 1 0 !important; min-height: 0;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; overflow: hidden;
+      touch-action: pan-y;
     }
-    .range-chip {
-      height: 31px; padding: 0 11px; border-radius: 999px;
-      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-sub);
-      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    .wiz-legend-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 10px; border-bottom: 1px solid var(--border); background: var(--surface);
+      font-size: 10.5px; font-weight: 700; color: var(--text-sub); flex-shrink: 0; flex-wrap: wrap;
     }
-    .range-chip.active {
-      background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800;
+    .wiz-legend-items { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .wiz-lg { display: inline-flex; align-items: center; gap: 3px; }
+    .wiz-lg i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+    .w-cell {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1.5px; padding: 2px; border-right: 1px solid var(--border); text-align: center;
+      overflow: hidden; min-width: 0; min-height: 0; transition: filter 0.1s ease, transform 0.08s ease;
+    }
+    .w-cell:last-child { border-right: none; }
+    .w-cell.is-today { background: var(--today-col); }
+    .w-cell.is-source {
+      background: var(--accent-soft) !important;
+      box-shadow: inset 0 0 0 2.5px var(--accent);
+    }
+    .w-cell.is-my-busy {
+      background: var(--surface-soft); opacity: 0.72;
+    }
+    .w-cell.is-clickable { cursor: pointer; }
+    .w-cell.is-clickable:active { filter: brightness(0.92); transform: scale(0.97); }
+
+    .w-cell.cand-ok {
+      background: var(--ok-bg); box-shadow: inset 0 0 0 1.5px var(--ok-border);
+    }
+    .w-cell.cand-chain {
+      background: var(--holiday-bg); box-shadow: inset 0 0 0 1.5px #c4b5fd;
+    }
+    [data-theme="dark"] .w-cell.cand-chain { box-shadow: inset 0 0 0 1.5px rgba(196,181,253,0.45); }
+    .w-cell.cand-soft {
+      background: var(--warn-bg); box-shadow: inset 0 0 0 1.5px var(--warn-border);
+    }
+    .w-cell.cand-pink {
+      background: var(--pink-bg); box-shadow: inset 0 0 0 1.5px var(--pink-border);
+    }
+    .w-cell.cand-hard {
+      background: var(--err-bg); box-shadow: inset 0 0 0 1.5px var(--err-border);
     }
 
-    .filter-row {
-      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    .w-tag {
+      font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 4px; line-height: 1.1; white-space: nowrap;
     }
-    .filter-chip {
-      height: 27px; padding: 0 9px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text-sub);
-      font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
-    .filter-chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+    .w-tag.t-src { background: var(--accent); color: #fff; }
+    .w-tag.t-ok { background: var(--ok); color: #fff; }
+    .w-tag.t-chain { background: #7c3aed; color: #fff; }
+    .w-tag.t-soft { background: #f59e0b; color: #fff; }
+    .w-tag.t-pink { background: #ec4899; color: #fff; }
+    .w-tag.t-hard { background: #ef4444; color: #fff; }
+    .w-tag.t-mine { background: var(--border-strong); color: var(--text-sub); }
 
-    /* 주차별 후보 그룹 */
-    .cand-week-group {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 15px; overflow: hidden;
+    .w-subj {
+      font-size: clamp(10.5px, 2.8vw, 13px); font-weight: 800; color: var(--text);
+      line-height: 1.12; letter-spacing: -0.35px; word-break: keep-all; max-width: 100%;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .cand-week-head {
-      padding: 8px 13px; background: var(--surface-soft); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12.5px; font-weight: 800; color: var(--text);
+    .w-sub {
+      font-size: clamp(9px, 2.3vw, 10.5px); font-weight: 700; color: var(--text-sub);
+      line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
-    .cand-list { display: flex; flex-direction: column; }
-    .cand-item {
-      padding: 11px 13px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      cursor: pointer; transition: background-color 0.12s ease;
-    }
-    .cand-item:last-child { border-bottom: none; }
-    .cand-item:hover { background: var(--surface-soft); }
-    .cand-item:active { background: var(--surface-hover); }
-    .cand-item.st-ok { border-left: 4px solid var(--ok); }
-    .cand-item.st-soft { border-left: 4px solid var(--warn); }
-    .cand-item.st-pink { border-left: 4px solid #ec4899; }
-    .cand-item.st-hard { border-left: 4px solid var(--err); opacity: 0.85; }
+    .w-cell.cand-ok .w-subj { color: var(--ok-text); }
+    .w-cell.cand-chain .w-subj { color: var(--holiday-text); }
+    .w-cell.cand-soft .w-subj { color: var(--warn-text); }
+    .w-cell.cand-pink .w-subj { color: var(--pink-text); }
+    .w-cell.cand-hard .w-subj { color: var(--err-text); }
 
-    .cand-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-    .cand-title { font-size: 14px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .cand-sub { font-size: 12px; color: var(--text-sub); line-height: 1.35; }
-    .cand-arrow { font-size: 18px; color: var(--text-muted); font-weight: 700; flex-shrink: 0; }
-
-    /* Step 1 수업 고르기 칩 */
-    .day-slot-group {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
-      display: flex; flex-direction: column; gap: 8px;
+    /* 2단 미리보기 미니 팝업 (클릭 시 요청 화면 진입 / 바깥 클릭 시 닫힘) */
+    .preview-clickable {
+      cursor: pointer; transition: filter 0.12s ease;
     }
-    .day-slot-title { font-size: 12.5px; font-weight: 800; color: var(--accent); }
-    .slot-chip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 7px; }
-    .slot-pick-btn {
-      padding: 9px 10px; border-radius: 11px; border: 1.5px solid var(--border);
-      background: var(--surface-soft); color: var(--text); font-family: inherit;
-      text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    .preview-clickable:active { filter: brightness(0.97); }
+    .preview-cta-bar {
+      width: 100%; padding: 11px 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff;
+      font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
     }
-    .slot-pick-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .slot-pick-top { font-size: 11px; font-weight: 800; color: var(--text-sub); }
-    .slot-pick-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .preview-cta-bar:active { transform: scale(0.98); }
+    .preview-hint-row {
+      font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-align: center;
+    }
 
     /* 비교표 (Step 3) */
     .warn-box {
@@ -804,7 +856,9 @@
     </nav>
 
     <div class="topbar-right">
-      <select id="myTeacherSelect" class="teacher-sel" onchange="onMyTeacherChange()" aria-label="교사 선택"></select>
+      <button id="myTeacherBtn" class="teacher-btn" type="button" onclick="openTeacherPickerModal()" aria-label="교사 선택">
+        <span id="myTeacherBtnText">선생님</span><span class="t-caret">▾</span>
+      </button>
       <button class="cta-req-btn" type="button" onclick="openWizard(null)">
         <span>🔄</span><span class="cta-full">교체·보강 요청</span><span class="cta-short">교체·보강</span>
       </button>
@@ -829,7 +883,7 @@
           <button id="myNextBtn" class="wk-arrow" type="button" onclick="moveMyWeek(1)" aria-label="다음 주">›</button>
         </div>
         <div class="quick-tools-row">
-          <span class="quick-hint">수업을 누르면 교체·보강 팝업이 바로 열립니다 (여러 주 자동 탐색 지원)</span>
+          <span class="quick-hint">수업을 누르면 교체·보강 주간 시간표 팝업이 바로 열립니다</span>
           <div class="quick-btns">
             <button class="mini-pill" type="button" onclick="openFreeTeacherModal()">🔍 공강 교사</button>
             <button class="mini-pill" type="button" onclick="openMealModal()">🍽️ 급식</button>
@@ -954,22 +1008,21 @@
 <div id="toast" class="toast"></div>
 
 <!-- ============================================================
-     모달 1: 교체·보강 요청 팝업 마법사 (다주차 자동 후보 추천!)
+     모달 1: 교체·보강 요청 중앙 팝업 (주간 시간표 기반!)
 ============================================================ -->
 <div id="wizardModal" class="modal-overlay" onclick="if(event.target === this) closeModal('wizardModal')">
-  <div class="sheet wide" role="dialog" aria-modal="true" aria-label="교체·보강 요청">
-    <div class="sheet-handle"></div>
+  <div id="wizardSheet" class="sheet wide wiz-grid-mode" role="dialog" aria-modal="true" aria-label="교체·보강 요청">
     <div class="sheet-header">
       <div class="sheet-header-top">
         <div class="sheet-title" id="wizTitle">🔄 교체·보강 요청</div>
         <button class="sheet-close" type="button" onclick="closeModal('wizardModal')" aria-label="닫기">&times;</button>
       </div>
       <div class="step-bar">
-        <span id="wizStep1Pill" class="step-pill active">1. 수업 선택</span>
+        <span id="wizStep1Pill" class="step-pill active">1. 내 수업 선택</span>
         <span>›</span>
         <span id="wizStep2Pill" class="step-pill">2. 교체·보강 선택</span>
         <span>›</span>
-        <span id="wizStep3Pill" class="step-pill">3. 미리보기·전송</span>
+        <span id="wizStep3Pill" class="step-pill">3. 미리보기·요청</span>
       </div>
     </div>
     <div id="wizBody" class="sheet-body"></div>
@@ -977,31 +1030,41 @@
   </div>
 </div>
 
-<!-- 모달 2: 특정 주 다중 선택 (마법사 내 '특정 주 직접 고르기') -->
-<div id="customWeeksModal" class="modal-overlay center" onclick="if(event.target === this) closeModal('customWeeksModal')">
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="탐색할 주차 직접 선택">
+<!-- 모달 2: 2단 미리보기 미니 팝업 (바깥 클릭 시 닫힘 / 팝업 클릭 시 Step 3 요청으로 이동!) -->
+<div id="previewPopupModal" class="modal-overlay layer-2" onclick="if(event.target === this) closeModal('previewPopupModal')">
+  <div class="sheet wide" style="max-width:640px;" role="dialog" aria-modal="true" aria-label="변경 후 시간표 미리보기">
     <div class="sheet-header">
       <div class="sheet-header-top">
-        <span class="sheet-title">📅 탐색할 주차 선택</span>
-        <button class="sheet-close" type="button" onclick="closeModal('customWeeksModal')" aria-label="닫기">&times;</button>
-      </div>
-      <div class="sem-tabs">
-        <button id="cwSem1" class="sem-tab" type="button" onclick="switchCustomWeeksSem('1')">1학기</button>
-        <button id="cwSem2" class="sem-tab active" type="button" onclick="switchCustomWeeksSem('2')">2학기</button>
+        <span class="sheet-title" id="previewPopupTitle">👀 변경 후 시간표 미리보기</span>
+        <button class="sheet-close" type="button" onclick="closeModal('previewPopupModal')" aria-label="닫기">&times;</button>
       </div>
     </div>
-    <div id="customWeeksBody" class="sheet-body"></div>
-    <div class="sheet-foot">
-      <button class="btn btn-light" type="button" onclick="clearCustomWeeks()">선택 초기화</button>
-      <button class="btn btn-primary" type="button" onclick="applyCustomWeeks()">선택한 주차에서 후보 찾기</button>
+    <div id="previewPopupBody" class="sheet-body preview-clickable" onclick="onPreviewPopupBodyClick(event)"></div>
+    <div class="sheet-foot" style="flex-direction:column;align-items:stretch;gap:6px;">
+      <button class="preview-cta-bar" type="button" onclick="proceedFromPreviewToStep3()">
+        <span>✅ 변경 후 미리보기 &amp; 요청으로 이동</span><span>›</span>
+      </button>
+      <div class="preview-hint-row">다른 시간을 보려면 팝업 바깥을 터치하세요</div>
     </div>
   </div>
 </div>
 
-<!-- 모달 3: 주간 달력 선택 (내 시간표 / 학생 시간표 / 마법사 Step1 공용) -->
-<div id="calendarModal" class="modal-overlay" onclick="if(event.target === this) closeModal('calendarModal')">
+<!-- 모달 2-B: 교사 이름 대형 선택 팝업 -->
+<div id="teacherPickerModal" class="modal-overlay layer-top" onclick="if(event.target === this) closeModal('teacherPickerModal')">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="선생님 선택">
+    <div class="sheet-header">
+      <div class="sheet-header-top">
+        <span class="sheet-title">👤 선생님 선택</span>
+        <button class="sheet-close" type="button" onclick="closeModal('teacherPickerModal')" aria-label="닫기">&times;</button>
+      </div>
+    </div>
+    <div id="teacherPickerBody" class="sheet-body"></div>
+  </div>
+</div>
+
+<!-- 모달 3: 주간 달력 선택 (내 시간표 / 학생 시간표 / 마법사 Step1·Step2 공용) -->
+<div id="calendarModal" class="modal-overlay layer-top" onclick="if(event.target === this) closeModal('calendarModal')">
   <div class="sheet" role="dialog" aria-modal="true" aria-label="주간 달력 선택">
-    <div class="sheet-handle"></div>
     <div class="sheet-header">
       <div class="sheet-header-top">
         <span class="sheet-title">🗓️ 주간 달력 선택</span>
@@ -1077,7 +1140,7 @@
 </div>
 
 <!-- 모달 7: 이미지 복사 폴백 (모바일 브라우저용) -->
-<div id="imgFallbackModal" class="modal-overlay center" onclick="if(event.target === this) closeModal('imgFallbackModal')">
+<div id="imgFallbackModal" class="modal-overlay layer-top" onclick="if(event.target === this) closeModal('imgFallbackModal')">
   <div class="sheet" role="dialog" aria-modal="true" aria-label="교체안 이미지 저장">
     <div class="sheet-header">
       <div class="sheet-header-top">
@@ -1155,21 +1218,19 @@
   let studentBaseGrid = null; // { "1": {1:7x5,2:7x5,3:7x5}, "2": ... }
 
   // 달력 모달 컨텍스트
-  let calTarget = "my";       // my | student | wizard
+  let calTarget = "my";       // my | student | wizard1 | wizard2
   let calSem = "2";
 
   // 마법사 상태
   const wiz = {
-    step: 1,                  // 1: 수업 선택 | 2: 교체·보강 선택 | 3: 미리보기·확정
+    step: 1,                  // 1: 내 수업 선택(주간표) | 2: 교체·보강 선택(주간표) | 3: 미리보기·요청
     mode: "swap",             // swap | sub
-    pickWeekIdx: -1,
+    pickWeekIdx: -1,          // Step 1 표시 주차
+    targetWeekIdx: -1,        // Step 2 표시 주차
     sourceSlot: null,
-    rangeMode: "2w",          // 1w | 2w | 4w | custom
-    customWeekIds: new Set(),
-    customWeekSem: "2",
-    filterMode: "all",        // all | ok | direct | chain
-    candidates: [],
-    selectedPlan: null,
+    step2PlanMap: {},         // "YYYY-MM-DD|period" -> plan
+    previewPlan: null,        // 2단 미니 팝업에 표시 중인 교체안
+    selectedPlan: null,       // Step 3 확정/미리보기 대상 교체안
     subSubject: "",
     subTeacher: "",
     subUndecided: true,
@@ -1443,14 +1504,47 @@
       studentWeekIdx = currentWeekIdx;
     }
 
-    // 교사 드롭다운 설정
+    // 교사 선택 버튼 갱신
     const savedT = localStorage.getItem("tt_my_teacher") || "";
     if (!selectedTeacher || teacherList.indexOf(selectedTeacher) === -1) {
       selectedTeacher = (savedT && teacherList.indexOf(savedT) > -1) ? savedT : (teacherList[0] || "");
     }
-    const sel = document.getElementById("myTeacherSelect");
-    sel.innerHTML = teacherList.map(function(t) { return '<option value="' + escAttr(t) + '">' + escHtml(t) + '</option>'; }).join("");
-    sel.value = selectedTeacher;
+    updateTeacherBtnLabel();
+  }
+
+  function updateTeacherBtnLabel() {
+    const txt = document.getElementById("myTeacherBtnText");
+    if (txt) txt.textContent = selectedTeacher || "선생님";
+  }
+
+  function openTeacherPickerModal() {
+    if (!teacherList.length) {
+      showToast("교사 목록을 불러오는 중입니다.");
+      return;
+    }
+    const body = document.getElementById("teacherPickerBody");
+    let html = '<div class="teacher-picker-grid">';
+    teacherList.forEach(function(t) {
+      const isCur = t === selectedTeacher;
+      html += '<button class="teacher-tile' + (isCur ? ' active' : '') + '" type="button" onclick="selectTeacherFromPicker(\'' + escAttr(t) + '\')">' +
+              (isCur ? '<span>✓</span>' : '') + '<span>' + escHtml(t) + '</span></button>';
+    });
+    html += '</div>';
+    body.innerHTML = html;
+    openModal("teacherPickerModal");
+  }
+
+  function selectTeacherFromPicker(t) {
+    closeModal("teacherPickerModal");
+    if (!t || t === selectedTeacher) return;
+    if (queue.length > 0 && !confirm("교사를 변경하면 요청함이 비워집니다. 계속할까요?")) return;
+    selectedTeacher = t;
+    updateTeacherBtnLabel();
+    try { localStorage.setItem("tt_my_teacher", selectedTeacher); } catch (e) {}
+    queue = [];
+    rebuildWorkingState();
+    renderAllViews();
+    showToast("👤 " + selectedTeacher + " 선생님 시간표로 전환했습니다.");
   }
 
   function findDefaultWeekIdx() {
@@ -1692,7 +1786,7 @@
           if (cell.kind === "moved_ok") cls = "cmp-ok";
           else if (cell.kind === "moved_hard") { cls = "cmp-hard"; disp = "✕ " + cell.text; }
           else if (cell.kind === "moved_pink") cls = "cmp-pink";
-          else if (cell.kind === "moved_soft") cls = "cmp-soft";
+          else if (cell.kind === "moved_soft") { cls = "cmp-soft"; disp = "△ " + cell.text; }
           else if (cell.kind === "vacated_hard") { cls = "cmp-vacated-hard"; disp = cell.text + "(불가)"; }
           else if (cell.kind === "vacated_soft") { cls = "cmp-vacated-soft"; disp = cell.text + "(조정)"; }
           else if (cell.kind === "vacated") { cls = "cmp-vacated"; disp = cell.text + " (이동)"; }
@@ -2141,7 +2235,7 @@
   }
 
   /* ============================================================
-     핵심: 교체·보강 요청 팝업 마법사 (다주차 자동 후보 추천!)
+     핵심: 주간 시간표 기반 교체·보강 중앙 팝업 + 2단 미리보기 팝업
   ============================================================ */
   function openWizardFromSlot(dIso, period, grade) {
     const slot = workingSlotMap[dIso + "|" + period + "|" + grade];
@@ -2149,27 +2243,33 @@
     openWizard(slot);
   }
 
+  function findWeekIdxByDate(dIso) {
+    const idx = allWeeks.findIndex(function(w) { return dIso >= w.monIso && dIso <= w.friIso; });
+    return idx >= 0 ? idx : Math.max(0, myWeekIdx >= 0 ? myWeekIdx : currentWeekIdx);
+  }
+
   function openWizard(preSlot) {
     if (!selectedTeacher || allWeeks.length === 0) {
       showToast("시간표를 불러오는 중입니다. 잠시만 기다려 주세요.");
       return;
     }
+    closeModal("previewPopupModal");
     wiz.mode = "swap";
-    wiz.filterMode = "all";
+    wiz.previewPlan = null;
     wiz.selectedPlan = null;
+    wiz.step2PlanMap = {};
     wiz.reasonSel = PRESET_REASONS[0];
     wiz.reasonCustom = "";
     wiz.pickWeekIdx = myWeekIdx >= 0 ? myWeekIdx : currentWeekIdx;
 
     if (preSlot) {
       wiz.sourceSlot = preSlot;
+      wiz.targetWeekIdx = findWeekIdxByDate(preSlot.dateIso);
       wiz.step = 2;
       initSubDefaultsForSlot(preSlot);
-      // 기본 탐색 범위: '앞으로 2주' (선택된 수업이 속한 주부터 2주!)
-      wiz.rangeMode = "2w";
-      scanWizardCandidates();
     } else {
       wiz.sourceSlot = null;
+      wiz.targetWeekIdx = wiz.pickWeekIdx;
       wiz.step = 1;
     }
     renderWizard();
@@ -2183,51 +2283,9 @@
     wiz.subUndecided = true;
   }
 
-  function getWizardTargetWeeks() {
-    if (!wiz.sourceSlot || allWeeks.length === 0) return [];
-    const srcIdx = allWeeks.findIndex(function(w) { return wiz.sourceSlot.dateIso >= w.monIso && wiz.sourceSlot.dateIso <= w.friIso; });
-    const baseIdx = srcIdx >= 0 ? srcIdx : Math.max(0, myWeekIdx);
-
-    if (wiz.rangeMode === "1w") return [allWeeks[baseIdx]].filter(Boolean);
-    if (wiz.rangeMode === "2w") return allWeeks.slice(baseIdx, Math.min(allWeeks.length, baseIdx + 2));
-    if (wiz.rangeMode === "4w") return allWeeks.slice(baseIdx, Math.min(allWeeks.length, baseIdx + 4));
-    if (wiz.rangeMode === "custom") {
-      const picked = allWeeks.filter(function(w) { return wiz.customWeekIds.has(w.id); });
-      return picked.length ? picked : [allWeeks[baseIdx]].filter(Boolean);
-    }
-    return [allWeeks[baseIdx]].filter(Boolean);
-  }
-
-  function scanWizardCandidates() {
-    wiz.candidates = [];
-    if (!wiz.sourceSlot) return;
-    const targetWeeks = getWizardTargetWeeks();
-    targetWeeks.forEach(function(w) {
-      w.dates.forEach(function(dIso) {
-        for (let p = 1; p <= maxPeriod; p++) {
-          // 내가 공강인 시간(또는 같은 학년 내 내 다른 수업)에 대해 교체 가능 여부 자동 계산
-          const mySlots = teacherIdx[selectedTeacher + "|" + dIso + "|" + p] || [];
-          if (mySlots.length > 0) {
-            // 같은 학년 본인 수업끼리 맞교환은 의미 없으므로 제외
-            continue;
-          }
-          const plan = computeChainSwap(wiz.sourceSlot, dIso, p);
-          if (plan) {
-            const invalidTarget = plan.pairs.some(function(pr) {
-              return !pr.p2.teacher || NON_TEACHER_PARENS.has(pr.p2.teacher) || isHolidayText(pr.s2.raw) || isHolidayText(pr.s1.raw);
-            });
-            if (!invalidTarget) {
-              wiz.candidates.push({ week: w, plan: plan });
-            }
-          }
-        }
-      });
-    });
-  }
-
   function setWizStep(step) {
+    closeModal("previewPopupModal");
     wiz.step = step;
-    if (step === 2 && wiz.sourceSlot) scanWizardCandidates();
     renderWizard();
   }
 
@@ -2235,10 +2293,10 @@
     const slot = workingSlotMap[dIso + "|" + period + "|" + grade];
     if (!slot) return;
     wiz.sourceSlot = slot;
+    wiz.targetWeekIdx = findWeekIdxByDate(slot.dateIso);
     initSubDefaultsForSlot(slot);
-    wiz.rangeMode = "2w";
+    wiz.mode = "swap";
     wiz.step = 2;
-    scanWizardCandidates();
     renderWizard();
   }
 
@@ -2247,42 +2305,72 @@
     renderWizard();
   }
 
-  function setWizRange(mode) {
-    if (mode === "custom") {
-      const srcW = allWeeks.find(function(w) { return wiz.sourceSlot && wiz.sourceSlot.dateIso >= w.monIso && wiz.sourceSlot.dateIso <= w.friIso; });
-      if (wiz.customWeekIds.size === 0 && srcW) wiz.customWeekIds.add(srcW.id);
-      wiz.customWeekSem = srcW ? srcW.semester : "2";
-      renderCustomWeeksModal();
-      openModal("customWeeksModal");
-      return;
-    }
-    wiz.rangeMode = mode;
-    scanWizardCandidates();
+  function moveWizPickWeek(delta) {
+    const next = wiz.pickWeekIdx + delta;
+    if (next < 0 || next >= allWeeks.length) return;
+    wiz.pickWeekIdx = next;
+    renderWizard();
+  }
+  function jumpWizPickWeekToday() {
+    if (currentWeekIdx < 0) return;
+    wiz.pickWeekIdx = currentWeekIdx;
     renderWizard();
   }
 
-  function setWizFilter(f) {
-    wiz.filterMode = f;
+  function moveWizTargetWeek(delta) {
+    const next = wiz.targetWeekIdx + delta;
+    if (next < 0 || next >= allWeeks.length) return;
+    wiz.targetWeekIdx = next;
+    renderWizard();
+  }
+  function jumpWizTargetWeekToday() {
+    if (currentWeekIdx < 0) return;
+    wiz.targetWeekIdx = currentWeekIdx;
     renderWizard();
   }
 
-  function selectWizardCandidate(idx) {
-    const filtered = getFilteredCandidates();
-    const item = filtered[idx];
-    if (!item) return;
-    wiz.selectedPlan = item.plan;
+  function openPreviewPopup(dIso, period) {
+    const plan = wiz.step2PlanMap[dIso + "|" + period];
+    if (!plan) return;
+    wiz.previewPlan = plan;
+
+    const titleEl = document.getElementById("previewPopupTitle");
+    const bodyEl = document.getElementById("previewPopupBody");
+    titleEl.textContent = plan.isChain ? ("👀 변경 후 미리보기 (연쇄 " + plan.pairs.length + "개 학년)") : "👀 변경 후 시간표 미리보기";
+
+    let html = "";
+    if (plan.hardWarnings.length) html += '<div class="warn-box warn-hard">🚫 절대 불가 포함: ' + plan.hardWarnings.map(escHtml).join(" / ") + '</div>';
+    if (plan.softWarnings.length) html += '<div class="warn-box warn-soft">△ 조정 가능 포함: ' + plan.softWarnings.map(escHtml).join(" / ") + '</div>';
+    if (plan.dupWarnings.length)  html += '<div class="warn-box warn-dup">⚠️ 과목 중복 주의: ' + plan.dupWarnings.map(escHtml).join(" / ") + '</div>';
+
+    html += '<div class="summary-box" style="padding:9px 11px;font-size:12.5px;">';
+    plan.pairs.forEach(function(pr) {
+      html += '• <b>' + pr.grade + '학년:</b> ' + formatDayHeader(plan.d1) + ' ' + plan.p1 + '교시 <b>' + escHtml(pr.s1.raw) + '</b> ↔ ' + formatDayHeader(plan.d2) + ' ' + plan.p2 + '교시 <b>' + escHtml(pr.s2.raw) + '</b><br>';
+    });
+    html += '</div>';
+
+    html +=
+      '<div class="form-box" style="gap:6px;padding:10px;">' +
+        '<div style="font-size:12px;font-weight:800;color:var(--text-sub);">📊 바뀔 형태 시간표 (팝업을 누르면 요청 화면으로 이동)</div>' +
+        buildCompareTablesHtml(plan) +
+      '</div>';
+
+    bodyEl.innerHTML = html;
+    openModal("previewPopupModal");
+  }
+
+  function onPreviewPopupBodyClick(ev) {
+    // 가로 스크롤 드래그가 아닌 일반 클릭이면 바로 Step 3(변경 후 미리보기 & 요청)로 진입!
+    if (window._previewDragging) return;
+    proceedFromPreviewToStep3();
+  }
+
+  function proceedFromPreviewToStep3() {
+    if (!wiz.previewPlan) return;
+    wiz.selectedPlan = wiz.previewPlan;
+    closeModal("previewPopupModal");
     wiz.step = 3;
     renderWizard();
-  }
-
-  function getFilteredCandidates() {
-    return wiz.candidates.filter(function(item) {
-      const pl = item.plan;
-      if (wiz.filterMode === "ok") return pl.severity === 0;
-      if (wiz.filterMode === "direct") return !pl.isChain;
-      if (wiz.filterMode === "chain") return pl.isChain;
-      return true;
-    });
   }
 
   function getWizardReason() {
@@ -2298,57 +2386,81 @@
     p2.className = "step-pill" + (wiz.step === 2 ? " active" : (wiz.step > 2 ? " done" : ""));
     p3.className = "step-pill" + (wiz.step === 3 ? " active" : "");
 
+    const sheetEl = document.getElementById("wizardSheet");
+    const isGridMode = (wiz.step === 1) || (wiz.step === 2 && wiz.mode === "swap");
+    if (sheetEl) sheetEl.classList.toggle("wiz-grid-mode", isGridMode);
+
     const titleEl = document.getElementById("wizTitle");
     const bodyEl = document.getElementById("wizBody");
     const footEl = document.getElementById("wizFoot");
 
-    /* ---------------- STEP 1: 바꿀 내 수업 선택 ---------------- */
+    /* ---------------- STEP 1: 내 시간표(주간표)에서 바꿀 내 수업 선택 ---------------- */
     if (wiz.step === 1) {
       titleEl.textContent = "🔄 바꿀 내 수업 선택";
       const w = allWeeks[wiz.pickWeekIdx] || allWeeks[currentWeekIdx];
+      const isCur = wiz.pickWeekIdx === currentWeekIdx;
+
       let html =
-        '<div class="ctrl-card" style="box-shadow:none;">' +
+        '<div class="ctrl-card" style="box-shadow:none;padding:6px 8px;">' +
           '<div class="week-row">' +
             '<button class="wk-arrow" type="button" onclick="moveWizPickWeek(-1)"' + (wiz.pickWeekIdx <= 0 ? ' disabled' : '') + '>‹</button>' +
-            '<button class="wk-picker" type="button" onclick="openCalendarModal(\'wizard\')">' +
+            '<button class="wk-picker" type="button" onclick="openCalendarModal(\'wizard1\')">' +
               '<span>🗓️</span><span class="wk-label">' + (w ? escHtml(w.label) : '주차 없음') + '</span>' +
-              (w && w.isCurrent ? '<span class="wk-badge">이번 주</span>' : '') + '<span>▾</span>' +
+              (isCur ? '<span class="wk-badge">이번 주</span>' : '') + '<span style="font-size:10px;opacity:0.75;">▾</span>' +
             '</button>' +
+            '<button class="wk-today-btn' + (!isCur && currentWeekIdx >= 0 ? ' show' : '') + '" type="button" onclick="jumpWizPickWeekToday()">이번 주</button>' +
             '<button class="wk-arrow" type="button" onclick="moveWizPickWeek(1)"' + (wiz.pickWeekIdx >= allWeeks.length - 1 ? ' disabled' : '') + '>›</button>' +
           '</div>' +
         '</div>';
 
       if (w) {
-        let total = 0;
-        w.dates5.forEach(function(dIso, dIdx) {
-          const dayItems = [];
-          for (let p = 1; p <= maxPeriod; p++) {
-            const slots = teacherIdx[selectedTeacher + "|" + dIso + "|" + p] || [];
-            slots.forEach(function(s) { dayItems.push(s); });
-          }
-          if (!dayItems.length) return;
-          total += dayItems.length;
-          html += '<div class="day-slot-group"><div class="day-slot-title">' + formatDateFull(dIso) + '</div><div class="slot-chip-grid">';
-          dayItems.forEach(function(s) {
-            const pt = parseClassText(s.raw);
-            html +=
-              '<button class="slot-pick-btn" type="button" onclick="pickWizardSource(\'' + s.dateIso + '\',' + s.period + ',' + s.grade + ')">' +
-                '<span class="slot-pick-top">' + s.period + '교시 · ' + s.grade + '학년 1반</span>' +
-                '<span class="slot-pick-name">' + escHtml(pt.subject) + '</span>' +
-              '</button>';
-          });
-          html += '</div></div>';
+        html += '<div class="wiz-tt-card"><div class="tt-grid-wrap"><div class="tt-head"><div class="tt-hcell col-p">교시</div>';
+        w.dates5.forEach(function(dIso, idx) {
+          const isToday = dIso === todayIso;
+          html += '<div class="tt-hcell' + (isToday ? ' is-today' : '') + '">';
+          html += '<span class="day-dow">' + DOW_WORK[idx] + '</span>';
+          html += '<span class="day-md">' + (isToday ? '오늘 ' : '') + shortMD(dIso) + '</span></div>';
         });
-        if (total === 0) {
-          html += '<div class="empty-state"><div class="emo">🗓️</div><div class="txt">이 주에는 ' + escHtml(selectedTeacher) + ' 선생님의 수업이 없습니다.<br>다른 주를 선택해 주세요.</div></div>';
+        html += '</div><div class="tt-body">';
+
+        for (let p = 1; p <= 7; p++) {
+          html += '<div class="tt-row"><div class="p-cell">' + p + '</div>';
+          w.dates5.forEach(function(dIso) {
+            const isToday = dIso === todayIso;
+            const dow = getDowFromIso(dIso);
+            const myRest = getRestriction(selectedTeacher, dow, p);
+            const mySlots = teacherIdx[selectedTeacher + "|" + dIso + "|" + p] || [];
+
+            if (mySlots.length > 0) {
+              const slot = mySlots[0];
+              let cls = "t-cell has-class g" + slot.grade;
+              if (slot.pending) cls += " pending";
+              if (slot.note) cls += " has-note";
+              const subjLabel = mySlots.map(function(s) { return parseClassText(s.raw).subject; }).join("/");
+              const gLabel = mySlots.map(function(s) { return s.grade + "-1"; }).join("·");
+              const restMark = myRest ? (myRest.level === "hard" ? "🔒불가" : "△조정") : "";
+              html += '<div class="' + cls + '" onclick="pickWizardSource(\'' + slot.dateIso + '\',' + slot.period + ',' + slot.grade + ')">';
+              html += '<span class="t-grade-pill">' + escHtml(gLabel) + '</span>';
+              html += '<span class="t-subj">' + escHtml(subjLabel) + '</span>';
+              if (restMark) html += '<span class="t-sub-tag">' + restMark + '</span>';
+              html += '</div>';
+            } else {
+              let cls = "t-cell" + (isToday ? " is-today" : "");
+              if (myRest && myRest.level === "hard") html += '<div class="' + cls + ' restrict-hard"><span class="t-sub-tag">✕불가</span></div>';
+              else if (myRest && myRest.level === "soft") html += '<div class="' + cls + ' restrict-soft"><span class="t-sub-tag">△조정</span></div>';
+              else html += '<div class="' + cls + '"></div>';
+            }
+          });
+          html += '</div>';
         }
+        html += '</div></div></div>';
       }
       bodyEl.innerHTML = html;
-      footEl.innerHTML = '<span style="font-size:12px;color:var(--text-muted);font-weight:700;">바꿀 수업을 터치하면 여러 주 후보를 자동 탐색합니다</span><button class="btn btn-light" type="button" onclick="closeModal(\'wizardModal\')">닫기</button>';
+      footEl.innerHTML = '<span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">바꿀 본인 수업을 터치하세요 (좌우로 주 이동 가능)</span><button class="btn btn-light btn-sm" type="button" onclick="closeModal(\'wizardModal\')">닫기</button>';
       return;
     }
 
-    /* ---------------- STEP 2: 교체 후보(다주차 자동 탐색) 또는 보강 ---------------- */
+    /* ---------------- STEP 2: 교체할 시간 선택 (내 시간표 기반 주간표 좌우 탐색!) 또는 보강 ---------------- */
     if (wiz.step === 2 && wiz.sourceSlot) {
       const src = wiz.sourceSlot;
       titleEl.textContent = wiz.mode === "swap" ? "🔄 교체할 시간 선택" : "🩹 보강 요청 작성";
@@ -2357,86 +2469,133 @@
         '<div class="selected-slot-banner">' +
           '<div class="sel-slot-text">' +
             '<span class="sel-slot-sub">선택된 내 수업</span>' +
-            '<span class="sel-slot-main">' + formatDateFull(src.dateIso) + ' ' + src.period + '교시 · ' + src.grade + '학년 ' + escHtml(src.raw) + '</span>' +
+            '<span class="sel-slot-main">' + formatDayHeader(src.dateIso) + ' ' + src.period + '교시 · ' + src.grade + '학년 ' + escHtml(src.raw) + '</span>' +
           '</div>' +
           '<button class="btn btn-light btn-sm" type="button" onclick="setWizStep(1)">수업 변경</button>' +
         '</div>' +
         '<div class="mode-tabs">' +
-          '<button class="mode-tab' + (wiz.mode === "swap" ? " active" : "") + '" type="button" onclick="setWizMode(\'swap\')">🔄 수업 교체 (맞교환·연쇄)</button>' +
+          '<button class="mode-tab' + (wiz.mode === "swap" ? " active" : "") + '" type="button" onclick="setWizMode(\'swap\')">🔄 수업 교체</button>' +
           '<button class="mode-tab' + (wiz.mode === "sub" ? " active" : "") + '" type="button" onclick="setWizMode(\'sub\')">🩹 보강 요청</button>' +
         '</div>';
 
       if (wiz.mode === "swap") {
-        const customCnt = wiz.customWeekIds.size;
+        const w = allWeeks[wiz.targetWeekIdx] || allWeeks[currentWeekIdx];
+        const isCur = wiz.targetWeekIdx === currentWeekIdx;
+        wiz.step2PlanMap = {};
+
         html +=
-          '<div class="range-bar">' +
-            '<span style="font-size:12px;font-weight:800;color:var(--text-sub);margin-right:2px;">탐색 범위</span>' +
-            '<button class="range-chip' + (wiz.rangeMode === "1w" ? " active" : "") + '" type="button" onclick="setWizRange(\'1w\')">해당 주 (1주)</button>' +
-            '<button class="range-chip' + (wiz.rangeMode === "2w" ? " active" : "") + '" type="button" onclick="setWizRange(\'2w\')">앞으로 2주</button>' +
-            '<button class="range-chip' + (wiz.rangeMode === "4w" ? " active" : "") + '" type="button" onclick="setWizRange(\'4w\')">앞으로 4주</button>' +
-            '<button class="range-chip' + (wiz.rangeMode === "custom" ? " active" : "") + '" type="button" onclick="setWizRange(\'custom\')">📅 특정 주 선택' + (wiz.rangeMode === "custom" ? ' (' + customCnt + '주)' : '') + '</button>' +
+          '<div class="ctrl-card" style="box-shadow:none;padding:5px 7px;">' +
+            '<div class="week-row">' +
+              '<button class="wk-arrow" type="button" onclick="moveWizTargetWeek(-1)"' + (wiz.targetWeekIdx <= 0 ? ' disabled' : '') + '>‹</button>' +
+              '<button class="wk-picker" type="button" onclick="openCalendarModal(\'wizard2\')">' +
+                '<span>🗓️</span><span class="wk-label">' + (w ? escHtml(w.label) : '주차 없음') + '</span>' +
+                (isCur ? '<span class="wk-badge">이번 주</span>' : '') + '<span style="font-size:10px;opacity:0.75;">▾</span>' +
+              '</button>' +
+              '<button class="wk-today-btn' + (!isCur && currentWeekIdx >= 0 ? ' show' : '') + '" type="button" onclick="jumpWizTargetWeekToday()">이번 주</button>' +
+              '<button class="wk-arrow" type="button" onclick="moveWizTargetWeek(1)"' + (wiz.targetWeekIdx >= allWeeks.length - 1 ? ' disabled' : '') + '>›</button>' +
+            '</div>' +
           '</div>';
 
-        const okCnt = wiz.candidates.filter(function(x) { return x.plan.severity === 0; }).length;
-        html +=
-          '<div class="filter-row">' +
-            '<button class="filter-chip' + (wiz.filterMode === "all" ? " active" : "") + '" type="button" onclick="setWizFilter(\'all\')">전체 ' + wiz.candidates.length + '</button>' +
-            '<button class="filter-chip' + (wiz.filterMode === "ok" ? " active" : "") + '" type="button" onclick="setWizFilter(\'ok\')">✅ 바로 가능 ' + okCnt + '</button>' +
-            '<button class="filter-chip' + (wiz.filterMode === "direct" ? " active" : "") + '" type="button" onclick="setWizFilter(\'direct\')">1:1 맞교환만</button>' +
-            '<button class="filter-chip' + (wiz.filterMode === "chain" ? " active" : "") + '" type="button" onclick="setWizFilter(\'chain\')">연쇄이동만</button>' +
-          '</div>';
+        if (w) {
+          let okCnt = 0, totalCnt = 0;
+          let gridRowsHtml = "";
 
-        const filtered = getFilteredCandidates();
-        if (filtered.length === 0) {
-          html += '<div class="empty-state"><div class="emo">🔍</div><div class="txt">선택한 범위에서 조건에 맞는 교체 후보가 없습니다.<br>상단에서 <b>[앞으로 4주]</b>나 <b>[특정 주 선택]</b>으로 범위를 넓혀 보세요!</div></div>';
-        } else {
-          // 주차별로 묶어서 표시 (같은 주 안에서는 '바로 가능' 우선 정렬)
-          const groups = [];
-          const gMap = {};
-          filtered.forEach(function(item, fIdx) {
-            const wid = item.week.id;
-            if (!gMap[wid]) { gMap[wid] = { week: item.week, items: [] }; groups.push(gMap[wid]); }
-            gMap[wid].items.push({ item: item, fIdx: fIdx });
-          });
+          for (let p = 1; p <= 7; p++) {
+            gridRowsHtml += '<div class="tt-row"><div class="p-cell">' + p + '</div>';
+            w.dates5.forEach(function(dIso) {
+              const isToday = dIso === todayIso;
+              const isSrc = (dIso === src.dateIso && p === src.period);
+              const mySlots = teacherIdx[selectedTeacher + "|" + dIso + "|" + p] || [];
 
-          groups.forEach(function(grp) {
-            grp.items.sort(function(a, b) {
-              if (a.item.plan.severity !== b.item.plan.severity) return a.item.plan.severity - b.item.plan.severity;
-              if (a.item.plan.isChain !== b.item.plan.isChain) return a.item.plan.isChain ? 1 : -1;
-              if (a.item.plan.d2 !== b.item.plan.d2) return a.item.plan.d2.localeCompare(b.item.plan.d2);
-              return a.item.plan.p2 - b.item.plan.p2;
+              // 1) 내가 선택한 원본 수업 칸
+              if (isSrc) {
+                const pt = parseClassText(src.raw);
+                gridRowsHtml +=
+                  '<div class="w-cell is-source">' +
+                    '<span class="w-tag t-src">선택</span>' +
+                    '<span class="w-subj">' + escHtml(pt.subject) + '</span>' +
+                    '<span class="w-sub">' + src.grade + '-1</span>' +
+                  '</div>';
+                return;
+              }
+
+              // 2) 내가 이미 수업이 있는 다른 칸 (내 시간표 감각 유지용 표시)
+              if (mySlots.length > 0) {
+                const subjLabel = mySlots.map(function(s) { return parseClassText(s.raw).subject; }).join("/");
+                const gLabel = mySlots.map(function(s) { return s.grade + "-1"; }).join("·");
+                gridRowsHtml +=
+                  '<div class="w-cell is-my-busy">' +
+                    '<span class="w-tag t-mine">' + escHtml(gLabel) + '</span>' +
+                    '<span class="w-subj" style="color:var(--text-sub);">' + escHtml(subjLabel) + '</span>' +
+                  '</div>';
+                return;
+              }
+
+              // 3) 내가 공강인 칸 -> 교체 가능 여부 즉시 계산!
+              const plan = computeChainSwap(src, dIso, p);
+              const validPlan = plan && !plan.pairs.some(function(pr) {
+                return !pr.p2.teacher || NON_TEACHER_PARENS.has(pr.p2.teacher) || isHolidayText(pr.s2.raw) || isHolidayText(pr.s1.raw);
+              });
+
+              if (validPlan) {
+                wiz.step2PlanMap[dIso + "|" + p] = plan;
+                totalCnt++;
+                if (plan.severity === 0) okCnt++;
+
+                const mainPr = plan.pairs[0];
+                let cellCls = "w-cell is-clickable ";
+                let tagCls = "w-tag ";
+                let tagTxt = "";
+
+                if (plan.severity === 3) { cellCls += "cand-hard"; tagCls += "t-hard"; tagTxt = plan.isChain ? "연쇄·불가" : "불가"; }
+                else if (plan.severity === 2) { cellCls += "cand-pink"; tagCls += "t-pink"; tagTxt = plan.isChain ? "연쇄·중복" : "중복"; }
+                else if (plan.severity === 1) { cellCls += "cand-soft"; tagCls += "t-soft"; tagTxt = plan.isChain ? "연쇄·조정" : "조정"; }
+                else if (plan.isChain) { cellCls += "cand-chain"; tagCls += "t-chain"; tagTxt = "연쇄" + plan.pairs.length; }
+                else { cellCls += "cand-ok"; tagCls += "t-ok"; tagTxt = "가능"; }
+
+                gridRowsHtml +=
+                  '<div class="' + cellCls + '" onclick="openPreviewPopup(\'' + dIso + '\',' + p + ')">' +
+                    '<span class="' + tagCls + '">' + tagTxt + '</span>' +
+                    '<span class="w-subj">' + escHtml(mainPr.p2.subject) + '</span>' +
+                    '<span class="w-sub">' + escHtml(mainPr.p2.teacher) + '</span>' +
+                  '</div>';
+              } else {
+                // 교체 불가 / 휴일 / 공강
+                const tgtSlot = workingSlotMap[dIso + "|" + p + "|" + src.grade];
+                const rawTgt = tgtSlot ? (tgtSlot.raw || "") : "";
+                if (isHolidayText(rawTgt)) {
+                  gridRowsHtml += '<div class="w-cell" style="background:var(--holiday-bg);opacity:0.7;"><span class="w-sub" style="color:var(--holiday-text);">' + escHtml(rawTgt) + '</span></div>';
+                } else {
+                  gridRowsHtml += '<div class="w-cell' + (isToday ? ' is-today' : '') + '"></div>';
+                }
+              }
             });
+            gridRowsHtml += '</div>';
+          }
 
-            const wkOk = grp.items.filter(function(x) { return x.item.plan.severity === 0; }).length;
-            html += '<div class="cand-week-group"><div class="cand-week-head"><span>📅 ' + escHtml(grp.week.label) + (grp.week.isCurrent ? ' (이번 주)' : '') + '</span><span style="color:var(--ok-text);">가능 ' + wkOk + ' / 전체 ' + grp.items.length + '</span></div><div class="cand-list">';
-            grp.items.forEach(function(entry) {
-              const pl = entry.item.plan;
-              const mainPr = pl.pairs[0];
-              const stCls = pl.severity === 0 ? "st-ok" : (pl.severity === 1 ? "st-soft" : (pl.severity === 2 ? "st-pink" : "st-hard"));
-              let badges = pl.isChain ? '<span class="badge b-chain">연쇄 ' + pl.pairs.length + '학년</span>' : '<span class="badge b-swap">1:1</span>';
-              if (pl.severity === 0) badges += '<span class="badge b-ok">바로 가능</span>';
-              if (pl.hardWarnings.length) badges += '<span class="badge b-no">절대불가</span>';
-              if (pl.softWarnings.length) badges += '<span class="badge b-wait">조정가능</span>';
-              if (pl.dupWarnings.length) badges += '<span class="badge" style="background:var(--pink-bg);color:var(--pink-text);">과목중복</span>';
-
-              const subLine = pl.isChain
-                ? pl.pairs.map(function(pr) { return pr.grade + "학년 " + pr.s2.raw; }).join(" · ")
-                : ("상대 수업: " + mainPr.s2.raw);
-
-              html +=
-                '<div class="cand-item ' + stCls + '" onclick="selectWizardCandidate(' + entry.fIdx + ')">' +
-                  '<div class="cand-main">' +
-                    '<div class="cand-title"><span>' + formatDayHeader(pl.d2) + ' ' + pl.p2 + '교시</span>' + badges + '</div>' +
-                    '<div class="cand-sub">' + escHtml(subLine) + '</div>' +
-                  '</div>' +
-                  '<span class="cand-arrow">›</span>' +
-                '</div>';
-            });
-            html += '</div></div>';
+          html +=
+            '<div class="wiz-tt-card">' +
+              '<div class="wiz-legend-bar">' +
+                '<div class="wiz-legend-items">' +
+                  '<span class="wiz-lg"><i style="background:var(--ok);"></i>가능</span>' +
+                  '<span class="wiz-lg"><i style="background:#7c3aed;"></i>연쇄</span>' +
+                  '<span class="wiz-lg"><i style="background:#f59e0b;"></i>조정</span>' +
+                  '<span class="wiz-lg"><i style="background:#ec4899;"></i>중복</span>' +
+                  '<span class="wiz-lg"><i style="background:#ef4444;"></i>불가</span>' +
+                '</div>' +
+                '<span style="color:var(--ok-text);font-weight:800;">가능 ' + okCnt + ' / ' + totalCnt + '</span>' +
+              '</div>' +
+              '<div class="tt-grid-wrap"><div class="tt-head"><div class="tt-hcell col-p">교시</div>';
+          w.dates5.forEach(function(dIso, idx) {
+            const isToday = dIso === todayIso;
+            html += '<div class="tt-hcell' + (isToday ? ' is-today' : '') + '">';
+            html += '<span class="day-dow">' + DOW_WORK[idx] + '</span>';
+            html += '<span class="day-md">' + (isToday ? '오늘 ' : '') + shortMD(dIso) + '</span></div>';
           });
+          html += '</div><div class="tt-body">' + gridRowsHtml + '</div></div></div>';
         }
         bodyEl.innerHTML = html;
-        footEl.innerHTML = '<button class="btn btn-light" type="button" onclick="setWizStep(1)">‹ 이전</button><span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">후보를 누르면 변경 후 미리보기가 열립니다</span>';
+        footEl.innerHTML = '<button class="btn btn-light btn-sm" type="button" onclick="setWizStep(1)">‹ 수업 다시 선택</button><span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">좌우로 주를 넘겨 색칠된 칸을 누르세요</span>';
       } else {
         // 보강 요청 폼
         const subDow = getDowFromIso(src.dateIso);
@@ -2445,7 +2604,6 @@
         }).join("");
 
         let tHtml = '<div class="pick-chip undecided' + (wiz.subUndecided ? ' selected' : '') + '" onclick="pickWizSubUndecided()">❓ 교사 미정 (일과계 마스터 배정 요청)</div>';
-        // 공강 교사를 먼저 보여주기 위해 정렬
         const sortedTeachers = teacherList.slice().sort(function(a, b) {
           const ba = (teacherIdx[a + "|" + src.dateIso + "|" + src.period] || []).length;
           const bb = (teacherIdx[b + "|" + src.dateIso + "|" + src.period] || []).length;
@@ -2479,16 +2637,16 @@
 
         bodyEl.innerHTML = html;
         footEl.innerHTML =
-          '<button class="btn btn-light" type="button" onclick="setWizStep(1)">‹ 이전</button>' +
+          '<button class="btn btn-light btn-sm" type="button" onclick="setWizStep(1)">‹ 이전</button>' +
           '<div style="display:flex;gap:6px;">' +
-            '<button class="btn btn-light" type="button" onclick="confirmWizardSub(false)">📝 요청함에 담기</button>' +
-            '<button class="btn btn-warn" type="button" onclick="confirmWizardSub(true)">📨 바로 요청 보내기</button>' +
+            '<button class="btn btn-light btn-sm" type="button" onclick="confirmWizardSub(false)">📝 요청함에 담기</button>' +
+            '<button class="btn btn-warn btn-sm" type="button" onclick="confirmWizardSub(true)">📨 바로 요청 보내기</button>' +
           '</div>';
       }
       return;
     }
 
-    /* ---------------- STEP 3: 교체 미리보기 & 이미지 복사 & 바로 전송 ---------------- */
+    /* ---------------- STEP 3: 변경 후 미리보기 & 요청 ---------------- */
     if (wiz.step === 3 && wiz.selectedPlan) {
       const pl = wiz.selectedPlan;
       titleEl.textContent = "✅ 변경 후 미리보기 & 요청";
@@ -2525,20 +2683,14 @@
 
       bodyEl.innerHTML = html;
       footEl.innerHTML =
-        '<button class="btn btn-light" type="button" onclick="setWizStep(2)">‹ 후보 다시 고르기</button>' +
+        '<button class="btn btn-light btn-sm" type="button" onclick="setWizStep(2)">‹ 시간표로</button>' +
         '<div style="display:flex;gap:6px;">' +
-          '<button class="btn btn-light" type="button" onclick="confirmWizardSwap(false)">📝 요청함에 담기</button>' +
-          '<button class="btn btn-primary" type="button" onclick="confirmWizardSwap(true)">📨 바로 요청 보내기</button>' +
+          '<button class="btn btn-light btn-sm" type="button" onclick="confirmWizardSwap(false)">📝 요청함에 담기</button>' +
+          '<button class="btn btn-primary btn-sm" type="button" onclick="confirmWizardSwap(true)">📨 바로 요청 보내기</button>' +
         '</div>';
     }
   }
 
-  function moveWizPickWeek(delta) {
-    const next = wiz.pickWeekIdx + delta;
-    if (next < 0 || next >= allWeeks.length) return;
-    wiz.pickWeekIdx = next;
-    renderWizard();
-  }
   function pickWizSubSubject(sub) { wiz.subSubject = sub; renderWizard(); }
   function pickWizSubUndecided() { wiz.subUndecided = true; wiz.subTeacher = ""; renderWizard(); }
   function pickWizSubTeacher(t) { wiz.subUndecided = false; wiz.subTeacher = t; renderWizard(); }
@@ -2597,36 +2749,6 @@
       renderAllViews();
       showToast("📝 보강 요청을 담았습니다 (" + queue.length + "건)");
     }
-  }
-
-  /* ============================================================
-     특정 주 다중 선택 모달 (마법사 내)
-  ============================================================ */
-  function switchCustomWeeksSem(sem) { wiz.customWeekSem = sem; renderCustomWeeksModal(); }
-  function toggleCustomWeek(wid) {
-    if (wiz.customWeekIds.has(wid)) wiz.customWeekIds.delete(wid);
-    else wiz.customWeekIds.add(wid);
-    renderCustomWeeksModal();
-  }
-  function clearCustomWeeks() { wiz.customWeekIds.clear(); renderCustomWeeksModal(); }
-  function applyCustomWeeks() {
-    if (wiz.customWeekIds.size === 0) { alert("탐색할 주차를 1개 이상 선택해 주세요."); return; }
-    wiz.rangeMode = "custom";
-    closeModal("customWeeksModal");
-    scanWizardCandidates();
-    renderWizard();
-  }
-  function renderCustomWeeksModal() {
-    document.getElementById("cwSem1").classList.toggle("active", wiz.customWeekSem === "1");
-    document.getElementById("cwSem2").classList.toggle("active", wiz.customWeekSem === "2");
-    const list = allWeeks.filter(function(w) { return w.semester === wiz.customWeekSem; });
-    let html = '<div class="wk-check-grid">';
-    list.forEach(function(w) {
-      const ck = wiz.customWeekIds.has(w.id);
-      html += '<div class="wk-check-item' + (ck ? ' checked' : '') + '" onclick="toggleCustomWeek(\'' + w.id + '\')">' +
-              '<span>' + (ck ? '☑' : '☐') + '</span><span>' + escHtml(w.label) + (w.isCurrent ? ' (이번주)' : '') + '</span></div>';
-    });
-    document.getElementById("customWeeksBody").innerHTML = html + '</div>';
   }
 
   /* ============================================================
@@ -2774,7 +2896,7 @@
   ============================================================ */
   function openCalendarModal(target) {
     calTarget = target;
-    const idx = target === "my" ? myWeekIdx : (target === "student" ? studentWeekIdx : wiz.pickWeekIdx);
+    const idx = target === "my" ? myWeekIdx : (target === "student" ? studentWeekIdx : (target === "wizard2" ? wiz.targetWeekIdx : wiz.pickWeekIdx));
     const w = allWeeks[idx];
     calSem = w ? w.semester : "2";
     renderCalendarModal();
@@ -2789,12 +2911,13 @@
     closeModal("calendarModal");
     if (calTarget === "my") { myWeekIdx = idx; renderMyGrid(); }
     else if (calTarget === "student") { studentWeekIdx = idx; renderStudentView(); }
-    else if (calTarget === "wizard") { wiz.pickWeekIdx = idx; renderWizard(); }
+    else if (calTarget === "wizard1") { wiz.pickWeekIdx = idx; renderWizard(); }
+    else if (calTarget === "wizard2") { wiz.targetWeekIdx = idx; renderWizard(); }
   }
   function renderCalendarModal() {
     document.getElementById("calSem1").classList.toggle("active", calSem === "1");
     document.getElementById("calSem2").classList.toggle("active", calSem === "2");
-    const selIdx = calTarget === "my" ? myWeekIdx : (calTarget === "student" ? studentWeekIdx : wiz.pickWeekIdx);
+    const selIdx = calTarget === "my" ? myWeekIdx : (calTarget === "student" ? studentWeekIdx : (calTarget === "wizard2" ? wiz.targetWeekIdx : wiz.pickWeekIdx));
     const body = document.getElementById("calendarBody");
     const entries = [];
     allWeeks.forEach(function(w, i) { if (w.semester === calSem) entries.push({ w: w, idx: i }); });
@@ -2970,18 +3093,6 @@
     renderMyRequestsView();
   }
 
-  function onMyTeacherChange() {
-    if (queue.length > 0 && !confirm("교사를 변경하면 요청함이 비워집니다. 계속할까요?")) {
-      document.getElementById("myTeacherSelect").value = selectedTeacher;
-      return;
-    }
-    selectedTeacher = document.getElementById("myTeacherSelect").value;
-    try { localStorage.setItem("tt_my_teacher", selectedTeacher); } catch (e) {}
-    queue = [];
-    rebuildWorkingState();
-    renderAllViews();
-  }
-
   function loadStartupFromCache() {
     try {
       const raw = localStorage.getItem(CACHE_KEY_STARTUP);
@@ -3028,10 +3139,30 @@
     }
     bindSwipe("myCard", function() { moveMyWeek(-1); }, function() { moveMyWeek(1); });
     bindSwipe("studentCard", function() { moveStudentWeek(-1); }, function() { moveStudentWeek(1); });
+    bindSwipe("wizBody", function() {
+      if (wiz.step === 1) moveWizPickWeek(-1);
+      else if (wiz.step === 2 && wiz.mode === "swap") moveWizTargetWeek(-1);
+    }, function() {
+      if (wiz.step === 1) moveWizPickWeek(1);
+      else if (wiz.step === 2 && wiz.mode === "swap") moveWizTargetWeek(1);
+    });
+
+    // 2단 미리보기 팝업에서 가로 스크롤 드래그와 단순 클릭 구분
+    const pb = document.getElementById("previewPopupBody");
+    if (pb) {
+      let px = 0, py = 0;
+      pb.addEventListener("pointerdown", function(e) { px = e.clientX; py = e.clientY; window._previewDragging = false; }, { passive: true });
+      pb.addEventListener("pointermove", function(e) { if (px && (Math.abs(e.clientX - px) > 8 || Math.abs(e.clientY - py) > 8)) window._previewDragging = true; }, { passive: true });
+      pb.addEventListener("pointerup", function() { px = 0; py = 0; setTimeout(function() { window._previewDragging = false; }, 60); }, { passive: true });
+    }
 
     document.addEventListener("keydown", function(e) {
       if (e.key === "Escape") {
-        ["customWeeksModal", "imgFallbackModal", "detailModal", "mealModal", "freeModal", "calendarModal", "wizardModal"].forEach(closeModal);
+        if (document.getElementById("previewPopupModal").classList.contains("open")) {
+          closeModal("previewPopupModal");
+          return;
+        }
+        ["teacherPickerModal", "calendarModal", "imgFallbackModal", "detailModal", "mealModal", "freeModal", "wizardModal"].forEach(closeModal);
       }
     });
   }
