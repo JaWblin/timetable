@@ -380,7 +380,7 @@
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: background-color 0.12s ease, color 0.12s ease;
     }
     .grade-btn:active { transform: scale(0.96); }
     .grade-btn.active {
@@ -1495,7 +1495,7 @@
 
       /* 원본 기본시간표와 비교:
          - 실제 수업이 원본과 다르면 'swapped' (색상 강조)
-         - 원래 수업이 있었는데 비어있으면 'cancelled' (깔끔한 작은 뱃지)
+         - 원래 수업이 있었는데 비어있으면 'cancelled' (공란 표시)
          - 동일하면 'same' (흰색/투명 유지)
       */
       function getChangeState(actualRaw, baseRaw, isHoliday) {
@@ -1618,13 +1618,7 @@
             else if (changeState === "swapped") cls += " is-changed";
 
             html += '<div class="' + cls + '" onclick="openCellDetail(' + p + ',' + d + ')">';
-            if (parsed.empty) {
-              if (changeState === "cancelled") {
-                html += '<span class="cancelled-tag">없음</span>';
-              } else {
-                html += '<span class="empty-dot">·</span>';
-              }
-            } else {
+            if (!parsed.empty) {
               let subjCls = "subj";
               if (parsed.subj.length >= 10) subjCls += " long";
               else if (parsed.subj.length >= 5) subjCls += " medium";
